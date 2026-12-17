@@ -86,7 +86,7 @@ ul.w{margin:6px 0 0;padding-left:20px;font-size:13px}
 <script>
 // ====== सिर्फ़ यहाँ बदलें: नीचे SHEET_ID के quotes में अपनी Google Sheet का पूरा link या सिर्फ़ ID चिपकाएँ ======
 window.APP_CONFIG = {
-  SHEET_ID: "1-qiDFlG3GdVhLOc2x55DMqBx-X58ooHlKRC0jBSaBtU",
+  SHEET_ID: "1Z_PpDJw4VaS4pfRQMgIqyoDUQ5cEM9gCLTbMfyrogc8",
   TABS: { main: "Main", ground: "Ground Floor", first: "First Floor", backend: "Backend" },
   AUTO_REFRESH_SECONDS: 0
 };
@@ -216,7 +216,7 @@ function renderAges(){$('#ag').innerHTML=['M','F'].map(g=>{const m=new Map();
  const tr=[...m].sort((a,b)=>b[0]-a[0]).map(([b,o])=>`<tr><td>${b}–${b+4}</td><td>${o.n}</td><td>${E(Object.keys(PO).filter(k=>PO[k]===o.a)[0]||'')}${o.a!==o.z?' → '+E(Object.keys(PO).filter(k=>PO[k]===o.z)[0]||''):''}</td></tr>`).join('');
  return`<div><h2>${g==='M'?'पुरुष':'महिला'}</h2><div class="tw"><table><thead><tr><th>आयु वर्ग</th><th>संख्या</th><th>पंक्तियाँ</th></tr></thead><tbody>${tr}</tbody></table></div></div>`}).join('')}
 function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,'seats पूरी']),...EX.map(p=>[p,cfg.minAge+' वर्ष से कम'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'पुरुष':'महिला'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
-function renderData(){const all=[...W,...W2];$('#status').textContent=`स्रोत: ${loadedFrom} · ${P.length} सदस्य · ${ROWS.length} पंक्तियाँ · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}`;
+function renderData(){const all=[...W,...W2];$('#status').textContent=`स्रोत: ${loadedFrom} · ${P.length} सदस्य · ${ROWS.length} पंक्तियाँ · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
  $('#warn').innerHTML=all.length?`<div class="warn" style="margin-top:10px">सूचनाएँ (${all.length})</div><ul class="w">${all.slice(0,40).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
 function refresh(save){if(save){LS.set('res',[...res]);LS.set('chairL',[...chairL])}compute();renderSum();renderMap();renderList();renderAges();renderUn();renderData();
  $('#rinfo').textContent='Reserved: '+res.size;$('#src').textContent=P.length+' सदस्य · '+loadedFrom}
@@ -244,12 +244,22 @@ $('#rr').onchange=()=>{const R=RID[$('#rr').value];$('#r1').value=R.seats[0];$('
 $('#rdo').onclick=()=>{rng().forEach(k=>res.add(k));refresh(1)};$('#rundo').onclick=()=>{rng().forEach(k=>res.delete(k));refresh(1)};$('#rclr').onclick=()=>{res.clear();refresh(1)};
 // ---------- loading ----------
 function sheetUrl(k){return CFG.URLS[k]||`https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(CFG.TABS[k])}`}
-async function fetchTab(k,opt){try{const r=await fetch(sheetUrl(k),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return parseCSV(await r.text())}catch(e){if(opt)return null;throw new Error('"'+CFG.TABS[k]+'" tab नहीं पढ़ सका ('+e.message+'). Sheet को "Anyone with the link – Viewer" करें और SHEET_ID जाँचें।')}}
+let LOGS=[];
+const gv=(k,fmt)=>`https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=${fmt}&headers=0&sheet=${encodeURIComponent(CFG.TABS[k])}`;
+function jsonpTab(k){return new Promise((res,rej)=>{const cb='__g'+k+Date.now(),sc=document.createElement('script');let t;
+ const done=()=>{clearTimeout(t);delete window[cb];sc.remove()};t=setTimeout(()=>{done();rej(new Error('timeout'))},20000);
+ window[cb]=r=>{done();if(!r||r.status==='error'){rej(new Error((r&&r.errors&&r.errors[0]&&(r.errors[0].detailed_message||r.errors[0].message))||'gviz error'));return}
+  const T=r.table,a=[];if(T.cols.some(c=>c.label))a.push(T.cols.map(c=>c.label||''));
+  T.rows.forEach(x=>a.push(T.cols.map((c,j)=>{const z=x.c&&x.c[j];return!z||z.v==null?'':String(z.v)})));res(a)};
+ sc.onerror=()=>{done();rej(new Error('Sheet public नहीं है या blocked'))};sc.src=gv(k,'out:json;responseHandler:'+cb);document.head.append(sc)})}
+async function csvTab(k){const u=CFG.URLS[k]||gv(k,'out:csv'),r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();if(/^\s*<(!doctype|html)/i.test(t))throw new Error('Sheet public नहीं है (login page मिला)');return parseCSV(t)}
+async function fetchTab(k,opt){const errs=[];for(const [nm,fn] of [['CSV',csvTab],['JSONP',jsonpTab]]){try{const a=await fn(k);LOGS.push('✓ '+CFG.TABS[k]+' ('+nm+', '+a.length+' पंक्तियाँ)');return a}catch(e){errs.push(nm+': '+e.message)}}
+ LOGS.push((opt?'– ':'✗ ')+CFG.TABS[k]+' → '+errs.join(' | '));if(opt)return null;throw new Error('"'+CFG.TABS[k]+'" tab नहीं पढ़ सका। Sheet को "Anyone with the link – Viewer" करें, SHEET_ID और tab का नाम जाँचें।')}
 function loadAll(a,from){loadedFrom=from;const main=parseMain(a.main);const maps=[parseMap(a.ground,0,CFG.TABS.ground),parseMap(a.first,1,CFG.TABS.first)];setup(main,maps,parseBackend(a.backend))}
 async function loadSheet(){if(!CFG.SHEET_ID&&!CFG.URLS.main){$('#src').textContent='Sheet जुड़ी नहीं है';$('#status').textContent='public/config.js में SHEET_ID डालें, या ऊपर Excel अपलोड करें।';tab('data');return}
- $('#src').textContent='Google Sheet से लोड हो रहा है…';
+ LOGS=[];$('#src').textContent='Google Sheet से लोड हो रहा है…';
  try{const [main,ground,first,backend]=await Promise.all([fetchTab('main'),fetchTab('ground'),fetchTab('first'),fetchTab('backend',1)]);loadAll({main,ground,first,backend},'Google Sheet · '+new Date().toLocaleTimeString())}
- catch(e){$('#src').textContent='लोड नहीं हुआ';$('#status').textContent=e.message;tab('data')}}
+ catch(e){$('#src').textContent='लोड नहीं हुआ';$('#status').textContent=e.message+'  ['+LOGS.join(' ; ')+']';tab('data')}}
 $('#reload').onclick=loadSheet;$('#sid').value=CFG.SHEET_ID||'';$('#sidsave').onclick=()=>{const v=$('#sid').value.trim().replace(/^.*\/d\/([\w-]+).*$/,'$1');CFG.SHEET_ID=v;try{localStorage.setItem('sid',v)}catch(e){}loadSheet()};
 $('#xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(typeof XLSX==='undefined')throw new Error('Excel reader लोड नहीं हुआ (internet जाँचें)');
  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),names=wb.SheetNames;
