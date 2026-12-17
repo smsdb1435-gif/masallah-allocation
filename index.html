@@ -84,9 +84,9 @@ ul.w{margin:6px 0 0;padding-left:20px;font-size:13px}
 </section>
 </main>
 <script>
-// ====== सिर्फ़ यहाँ बदलें: अपनी Google Sheet की ID (URL में /d/ और /edit के बीच का हिस्सा) ======
+// ====== सिर्फ़ यहाँ बदलें: नीचे SHEET_ID के quotes में अपनी Google Sheet का पूरा link या सिर्फ़ ID चिपकाएँ ======
 window.APP_CONFIG = {
-  SHEET_ID: "https://docs.google.com/spreadsheets/d/1-qiDFlG3GdVhLOc2x55DMqBx-X58ooHlKRC0jBSaBtU/edit?usp=sharing",
+  SHEET_ID: "1-qiDFlG3GdVhLOc2x55DMqBx-X58ooHlKRC0jBSaBtU",
   TABS: { main: "Main", ground: "Ground Floor", first: "First Floor", backend: "Backend" },
   AUTO_REFRESH_SECONDS: 0
 };
@@ -95,6 +95,7 @@ window.APP_CONFIG = {
 <script>
 const CFG=Object.assign({SHEET_ID:'',AUTO_REFRESH_SECONDS:0,URLS:{}},window.APP_CONFIG||{});
 {const m=(location.search.match(/[?&]sheet=([^&]+)/)||[])[1]||(()=>{try{return localStorage.getItem('sid')}catch(e){return ''}})();if(!CFG.SHEET_ID&&m)CFG.SHEET_ID=decodeURIComponent(m).replace(/^.*\/d\/([\w-]+).*$/,'$1')}
+CFG.SHEET_ID=String(CFG.SHEET_ID||'').trim().replace(/^.*\/d\/([\w-]+).*$/,'$1');
 CFG.TABS=Object.assign({main:'Main',ground:'Ground Floor',first:'First Floor',backend:'Backend'},(window.APP_CONFIG||{}).TABS||{});
 const $=s=>document.querySelector(s);
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
