@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Masjid Seat Allotment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7c7b">
+<style>
+:root{--bg:#f6f4ef;--fg:#1e2430;--card:#fff;--mut:#5f6878;--line:#d9d3c6;--acc:#0e7c7b;--acc2:#c8553d;--sat:72%;--lig:74%;--ink:#1e2430;--res:#b9b4a8;--sz:24px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#151a22;--fg:#e8e6df;--card:#1f2630;--mut:#9aa3b2;--line:#323b49;--acc:#3fb8b6;--acc2:#e9876f;--sat:45%;--lig:34%;--ink:#f2f0ea;--res:#4a4f58}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#151a22;--fg:#e8e6df;--card:#1f2630;--mut:#9aa3b2;--line:#323b49;--acc:#3fb8b6;--acc2:#e9876f;--sat:45%;--lig:34%;--ink:#f2f0ea;--res:#4a4f58}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 8px}
+main{padding:12px 14px;max-width:1500px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.big{font-size:22px;font-weight:700}.m{color:var(--mut);font-size:13px}.warn{color:var(--acc2)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+input,select,button,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+button{cursor:pointer}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px}
+.tabs button{white-space:nowrap}.tabs button.act{background:var(--fg);color:var(--bg)}
+.scroll{overflow:auto;max-width:100%;max-height:75vh;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;-webkit-overflow-scrolling:touch}
+.ln{display:flex;align-items:center;gap:12px;margin-bottom:3px;width:max-content}
+.blk{display:flex;align-items:center;gap:2px}
+.rl{width:46px;font-size:12px;cursor:pointer;color:var(--acc);flex:none}
+.s{width:var(--sz);height:calc(var(--sz)*1.1);font-size:calc(var(--sz)*.4);display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;color:var(--ink);background:hsl(var(--h) var(--sat) var(--lig));user-select:none;flex:none}
+.s.e{background:transparent;border:1px dashed var(--line);color:var(--mut)}
+.s.q{background:transparent;border:1px dashed var(--acc);color:var(--acc)}
+.s.r{background:repeating-linear-gradient(45deg,var(--res),var(--res) 3px,transparent 3px,transparent 6px);border:1px solid var(--res);color:var(--mut)}
+.s.sk{outline:2px solid #d4a017;outline-offset:-1px;font-weight:700}
+.s.ch{box-shadow:inset 0 -5px 0 var(--acc2);font-weight:700}
+.s.hi{outline:3px solid var(--acc2);outline-offset:1px;z-index:2;animation:bl 1s 3}
+@keyframes bl{50%{transform:scale(1.5)}}
+.gap{width:90px;font-size:11px;color:var(--mut);text-align:center;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);flex:none}
+.sec{margin:12px 0 4px;font-weight:600;font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--card)}
+.tw{max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:12px}
+.legend span{padding:2px 8px;border-radius:5px;color:var(--ink);background:hsl(var(--h) var(--sat) var(--lig))}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.hid{display:none!important}
+#detail{margin-top:10px}#qres div{padding:6px 0;border-bottom:1px solid var(--line)}
+ul.w{margin:6px 0 0;padding-left:20px;font-size:13px}
+@media (max-width:640px){h1{font-size:17px}.hm{display:none}.bar>label,.bar>button{flex:1 1 140px}#q{width:100%!important}table{font-size:12px}.s{--sz:26px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Masjid Seat Allotment</h1><div class="m" id="src">डेटा लोड हो रहा है…</div></div>
+ <div class="bar" style="margin:0;width:100%;max-width:520px"><label style="flex:1">ITS नंबर या नाम से अपनी seat खोजें<input id="q" placeholder="ITS no. / नाम" autocomplete="off" style="width:100%"></label><button id="theme" aria-label="theme">◐</button></div>
+</header>
+<main>
+<div id="qres" class="card hid" style="margin-bottom:12px"></div>
+<div class="cards" id="sum"></div>
+<div class="tabs" id="tabs">
+ <button data-t="map" class="act">Seat map</button><button data-t="list">सूची</button><button data-t="ages">आयु वर्ग</button><button data-t="un">बिना seat</button><button data-t="set">Reserve</button><button data-t="data">Data / Sheet</button>
+</div>
+<section id="t-map">
+ <div class="bar"><label>मंज़िल<select id="floor"></select></label><label>Seat का आकार<input type="range" id="zoom" min="14" max="40" value="24"></label><button id="rmode">Reserve mode: बंद</button></div>
+ <div class="legend" id="legend"></div>
+ <div class="scroll" id="map"></div>
+ <div class="card" id="detail">किसी seat पर क्लिक करें।</div>
+</section>
+<section id="t-list" class="hid">
+ <div class="bar"><label>Gender<select id="fg"><option value="">सभी</option><option value="M">पुरुष</option><option value="F">महिला</option></select></label><label>पंक्ति<input id="fr" style="width:100px" placeholder="GM1"></label><label>खोज<input id="fs" placeholder="ITS / नाम"></label><span class="m" id="lc"></span></div>
+ <div class="tw"><table><thead><tr><th>ITS</th><th>नाम</th><th class="hm">Gender</th><th>आयु</th><th class="hm">वर्ग</th><th>पंक्ति</th><th>Seat</th><th class="hm">Note</th></tr></thead><tbody id="lb"></tbody></table></div>
+</section>
+<section id="t-ages" class="hid"><div class="two" id="ag"></div></section>
+<section id="t-un" class="hid"><div class="tw"><table><thead><tr><th>ITS</th><th>नाम</th><th class="hm">Gender</th><th>आयु</th><th>कारण</th></tr></thead><tbody id="ub"></tbody></table></div></section>
+<section id="t-set" class="hid"><div class="card"><h2>अस्थायी Reserve (सिर्फ़ इस device पर)</h2>
+ <p class="m">स्थायी block / reserve के लिए Google Sheet के Backend tab में BLOCK लिखें। यहाँ का reserve केवल जाँचने के लिए है।</p>
+ <div class="bar"><label>पंक्ति<select id="rr"></select></label><label>से<input type="number" id="r1" min="1" value="1" style="width:80px"></label><label>तक<input type="number" id="r2" min="1" value="1" style="width:80px"></label></div>
+ <div class="bar"><button class="p" id="rdo">Reserve</button><button id="rundo">हटाएँ</button><button id="rclr">सभी हटाएँ</button></div><div class="m" id="rinfo"></div></div></section>
+<section id="t-data" class="hid two">
+ <div class="card"><h2>Data स्थिति</h2><div id="status" class="m"></div><div class="bar" style="margin-top:10px"><button class="p" id="reload">Google Sheet से दोबारा लोड</button></div>
+  <label>Google Sheet का link या ID<input id="sid" placeholder="https://docs.google.com/spreadsheets/d/…"></label><div class="bar"><button id="sidsave">Save करके लोड करें</button></div><label>या Excel फ़ाइल (4 sheet) अपलोड करें<input type="file" id="xl" accept=".xlsx,.xls"></label></div>
+ <div class="card"><h2>सेटिंग (इस session के लिए)</h2><div class="bar"><label>न्यूनतम आयु<input type="number" id="minAge" min="0" max="99" style="width:100px"></label><label>Chair की दीवार<select id="wall"><option value="both">दोनों सिरे</option><option value="left">बायाँ</option><option value="right">दायाँ</option></select></label></div>
+  <button class="p" id="csv">Allotment CSV डाउनलोड</button><div id="warn"></div></div>
+</section>
+</main>
+<script>
+// ====== सिर्फ़ यहाँ बदलें: अपनी Google Sheet की ID (URL में /d/ और /edit के बीच का हिस्सा) ======
+window.APP_CONFIG = {
+  SHEET_ID: "",
+  TABS: { main: "Main", ground: "Ground Floor", first: "First Floor", backend: "Backend" },
+  AUTO_REFRESH_SECONDS: 0
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const CFG=Object.assign({SHEET_ID:'',AUTO_REFRESH_SECONDS:0,URLS:{}},window.APP_CONFIG||{});
+{const m=(location.search.match(/[?&]sheet=([^&]+)/)||[])[1]||(()=>{try{return localStorage.getItem('sid')}catch(e){return ''}})();if(!CFG.SHEET_ID&&m)CFG.SHEET_ID=decodeURIComponent(m).replace(/^.*\/d\/([\w-]+).*$/,'$1')}
+CFG.TABS=Object.assign({main:'Main',ground:'Ground Floor',first:'First Floor',backend:'Backend'},(window.APP_CONFIG||{}).TABS||{});
+const $=s=>document.querySelector(s);
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const norm=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const isYes=v=>{v=String(v==null?'':v).trim().toLowerCase();return v!==''&&!['no','n','0','false','-','na','nil'].includes(v)};
+const ALIAS={its:['its','itsid','itsno'],name:['fullname','name'],age:['age'],gender:['gender','sex'],file:['tanzeemfileno','tanzeemfile','fileno'],pos:['position'],chair:['chair','chairrequired']};
+const DEF_PRIO=[['M','GM'],['M','GP'],['M','GMG'],['F','MSL'],['F','MML'],['F','LMS'],['F','LP'],['F','LM']];
+let P=[],PM=new Map(),ROWS=[],RID={},FLOORS=[],B={cfg:{},block:[],allot:[],quota:[],prio:[]},PRIO=[],PG={},PO={},W=[];
+let res=new Set(LS.get('res',[])),chairL=new Set(LS.get('chairL',[])),cfg={minAge:10,wall:'both',chairF:['MSL4','MSL5'],chairM:[]};
+let BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
+// ---------- parsing ----------
+function parseCSV(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}if(f!==''||r.length){r.push(f);R.push(r)}return R}
+function parseMain(a){const w=[];let h=-1;for(let i=0;i<Math.min(a.length,15);i++)if(a[i].some(c=>ALIAS.its.includes(norm(c)))){h=i;break}
+ if(h<0)throw new Error('Main sheet में ITS_ID column नहीं मिला (tab का नाम जाँचें)');
+ const col={};a[h].forEach((c,j)=>{const n=norm(c);for(const k in ALIAS)if(ALIAS[k].includes(n)&&!(k in col))col[k]=j});
+ for(const k of['name','age','gender'])if(!(k in col))throw new Error('Main sheet में '+k+' column नहीं मिला');
+ const seen=new Set(),L=[];
+ for(let i=h+1;i<a.length;i++){const r=a[i],its=String(r[col.its]||'').trim();if(!its)continue;if(seen.has(its)){w.push('ITS दोहराया: '+its);continue}seen.add(its);
+  const age=parseInt(r[col.age]);if(isNaN(age)){w.push('आयु नहीं मिली: '+its);continue}
+  const g=String(r[col.gender]||'').trim().toLowerCase();
+  L.push({i:its,n:String(r[col.name]||'').trim(),a:age,g:(g[0]==='f'||g.startsWith('म'))?'F':'M',f:'file' in col?String(r[col.file]||'').trim():'',s:'pos' in col&&/shaikh/i.test(r[col.pos]||''),c:'chair' in col&&isYes(r[col.chair])})}
+ return{L,w}}
+function parseMap(a,fl,name){const rows=[],lines=[];
+ a.forEach(r=>{const lab=[],num=[];r.forEach((c,j)=>{c=String(c==null?'':c).trim();if(/^[A-Za-z]{1,6}\d{1,3}$/.test(c))lab.push({c:j,t:c.toUpperCase()});else if(/^\d{1,3}(\.0+)?$/.test(c))num.push({c:j,v:parseInt(c)})});
+  if(!lab.length||!num.length)return;const bl=[];let cur=null;
+  for(const x of num){if(cur&&x.v===cur.last+1){if(x.c-cur.lastc>1)cur.gaps.push(cur.seats.length);cur.seats.push(x.v);cur.last=x.v;cur.lastc=x.c}else{cur={s:x.c,lastc:x.c,last:x.v,seats:[x.v],gaps:[]};bl.push(cur)}}
+  const line=[];for(const b of bl){const L=lab.find(l=>l.c===b.s-1)||lab.find(l=>l.c===b.lastc+1);if(!L)continue;const m=L.t.match(/^([A-Z]+)(\d+)$/);line.push({id:L.t,pre:m[1],k:+m[2],n:b.seats.length,seats:b.seats,gaps:b.gaps,fl,col:b.s})}
+  if(line.length){line.sort((x,y)=>x.col-y.col);lines.push(line);rows.push(...line)}});
+ if(!rows.length)throw new Error('"'+name+'" sheet में seat map नहीं मिला (tab का नाम जाँचें)');
+ return{name,rows,lines}}
+function parseBackend(a){const O={cfg:{},block:[],allot:[],quota:[],prio:[]};if(!a)return O;let h=-1;
+ for(let i=0;i<Math.min(a.length,15);i++)if(a[i].some(c=>norm(c)==='action')){h=i;break}if(h<0)return O;
+ const col={};a[h].forEach((c,j)=>{const n=norm(c);if(n&&!(n in col))col[n]=j});
+ for(let i=h+1;i<a.length;i++){const r=a[i],g=k=>col[k]==null?'':String(r[col[k]]==null?'':r[col[k]]).trim();const act=g('action').toUpperCase();if(!act||act[0]==='#')continue;
+  if(act==='CONFIG')O.cfg[norm(g('key'))]=g('value');
+  else if(act==='BLOCK')O.block.push({row:g('row').toUpperCase(),from:parseInt(g('from')),to:parseInt(g('to'))});
+  else if(act==='ALLOT')O.allot.push({its:g('its'),row:g('row').toUpperCase(),seat:parseInt(g('from')||g('value'))});
+  else if(act==='AGEQUOTA'){const f=parseInt(g('agefrom'));O.quota.push({row:g('row').toUpperCase(),from:parseInt(g('from')),to:parseInt(g('to')),aMin:f,aMax:g('ageto')?parseInt(g('ageto')):f+4})}
+  else if(act==='PRIORITY')O.prio.push({g:/^f|^म/i.test(g('gender'))?'F':'M',pre:g('row').toUpperCase(),from:parseInt(g('from'))||1,to:parseInt(g('to'))||999,ord:parseFloat(g('value'))||i})}
+ return O}
+// ---------- setup ----------
+function setup(main,maps,back){W=[...main.w];P=main.L;PM=new Map(P.map(p=>[p.i,p]));
+ ROWS=[];FLOORS=[];maps.forEach(m=>{FLOORS.push({name:m.name,lines:m.lines});ROWS.push(...m.rows)});RID={};
+ ROWS.forEach((r,ix)=>{if(RID[r.id])W.push('पंक्ति दोहराई: '+r.id);r.ix=ix;RID[r.id]=r});
+ const mx={};ROWS.forEach(r=>mx[r.pre]=Math.max(mx[r.pre]||0,r.k));ROWS.forEach(r=>r.back=r.k===mx[r.pre]);
+ B=back;PRIO=B.prio.length?B.prio.slice().sort((a,b)=>a.ord-b.ord):DEF_PRIO.map(([g,pre],i)=>({g,pre,from:1,to:999,ord:i}));
+ PG={};PO={};['M','F'].forEach(g=>{let n=0;PRIO.filter(e=>e.g===g).forEach(e=>{PG[e.pre]=g;ROWS.filter(r=>r.pre===e.pre&&r.k>=e.from&&r.k<=e.to).sort((x,y)=>x.k-y.k).forEach(r=>{if(!(r.id in PO))PO[r.id]=n++})})});
+ const c=B.cfg;cfg={minAge:c.minage!==undefined&&!isNaN(parseInt(c.minage))?parseInt(c.minage):10,wall:['left','right','both'].includes((c.wallside||'').toLowerCase())?c.wallside.toLowerCase():'both',
+  chairF:c.chairrowsfemale!==undefined?c.chairrowsfemale.split(/[\s,;]+/).filter(Boolean).map(s=>s.toUpperCase()):['MSL4','MSL5'],chairM:(c.chairrowsmale||'').split(/[\s,;]+/).filter(Boolean).map(s=>s.toUpperCase())};
+ BLOCK=new Set();B.block.forEach(b=>{const R=RID[b.row];if(!R){W.push('BLOCK: पंक्ति नहीं मिली '+b.row);return}R.seats.forEach(s=>{if((isNaN(b.from)||s>=b.from)&&(isNaN(b.to)||s<=b.to))BLOCK.add(R.id+'-'+s)})});
+ QS=new Map();B.quota.forEach(q=>{const R=RID[q.row];if(!R){W.push('AGEQUOTA: पंक्ति नहीं मिली '+q.row);return}R.seats.forEach(s=>{if(s>=q.from&&s<=q.to)QS.set(R.id+'-'+s,q.aMin+'–'+q.aMax)})});
+ $('#minAge').value=cfg.minAge;$('#wall').value=cfg.wall;
+ $('#floor').innerHTML=FLOORS.map((f,i)=>`<option value="${i}">${E(f.name)}</option>`).join('');
+ $('#rr').innerHTML=ROWS.map(r=>`<option>${r.id}</option>`).join('');
+ refresh()}
+// ---------- allotment ----------
+const band=a=>Math.floor(a/5)*5,bl=a=>band(a)+'–'+(band(a)+4);
+const fc=(x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true});
+const cmp=(x,y)=>band(y.a)-band(x.a)||fc(x.f,y.f)||y.a-x.a||fc(x.i,y.i);
+const isCh=p=>p.c||chairL.has(p.i);
+const wd=(i,n,back)=>back?0:cfg.wall==='left'?i:cfg.wall==='right'?n-1-i:Math.min(i,n-1-i);
+const cOut=n=>{const c=(n-1)/2;return[...Array(n).keys()].sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)||a-b)};
+const key=(R,i)=>R.id+'-'+R.seats[i];
+function place(R,list,out){const S=R.free,ch=list.filter(isCh),ot=list.filter(p=>!isCh(p));
+ const wall=S.slice().sort((a,b)=>wd(a,R.n,R.back)-wd(b,R.n,R.back)||a-b).slice(0,ch.length),ws=new Set(wall);
+ const rest=S.filter(i=>!ws.has(i)).slice(0,ot.length);
+ ch.forEach((p,j)=>out.set(p.i,{r:RID[R.id],s:wall[j]}));ot.forEach((p,j)=>out.set(p.i,{r:RID[R.id],s:rest[j]}));
+ const u=new Set([...wall,...rest]);R.free=S.filter(i=>!u.has(i))}
+let W2=[];
+function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];ST={};W2=[];
+ B.allot.forEach(m=>{const p=PM.get(m.its),R=RID[m.row];if(!p||!R){W2.push('ALLOT: ITS/पंक्ति नहीं मिली '+m.its+' '+m.row);return}const i=R.seats.indexOf(m.seat);const k=R.id+'-'+m.seat;
+  if(i<0||BLOCK.has(k)||man.has(k)||done.has(p.i)){W2.push('ALLOT नहीं हो सका: '+m.its+' → '+k);return}out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i)});
+ for(const g of['M','F']){
+  const rows=ROWS.filter(r=>(r.id in PO)&&PG[r.pre]===g).sort((x,y)=>PO[x.id]-PO[y.id]).map(r=>({id:r.id,n:r.n,back:r.back,free:cOut(r.n).filter(i=>{const k=key(r,i);return!BLOCK.has(k)&&!res.has(k)&&!man.has(k)})}));
+  const cap=rows.reduce((t,r)=>t+r.free.length,0),all=P.filter(p=>p.g===g);
+  all.filter(p=>p.a<cfg.minAge&&!done.has(p.i)).forEach(p=>EX.push(p));
+  const pool=all.filter(p=>p.a>=cfg.minAge&&!done.has(p.i)).sort(cmp);
+  const qp=[];B.quota.forEach(q=>{const R=rows.find(r=>r.id===q.row);if(!R)return;const base=RID[R.id],take=[];R.free=R.free.filter(i=>{const sn=base.seats[i];if(sn>=q.from&&sn<=q.to){take.push(i);return false}return true});qp.push({q,R:{id:R.id,n:R.n,back:R.back,free:take}})});
+  const fill=(list,rs)=>{const q=list.slice();for(const R of rs){if(!q.length)break;const t=q.splice(0,R.free.length);if(t.length)place(R,t,out)}};
+  const rem=()=>pool.filter(p=>!out.has(p.i));
+  fill(rem().filter(p=>p.s),rows);
+  qp.forEach(({q,R})=>{const l=rem().filter(p=>!p.s&&p.a>=q.aMin&&p.a<=q.aMax).slice(0,R.free.length);if(l.length)place(R,l,out)});
+  const cr=g==='F'?cfg.chairF:cfg.chairM;
+  if(cr.length){const cand=[];cr.forEach((id,ri)=>{const R=rows.find(r=>r.id===id);if(R)R.free.forEach(i=>cand.push({R,i,d:wd(i,R.n,R.back),ri}))});cand.sort((a,b)=>a.d-b.d||a.ri-b.ri||a.i-b.i);
+   rem().filter(isCh).forEach((p,j)=>{const c=cand[j];if(!c)return;out.set(p.i,{r:RID[c.R.id],s:c.i});c.R.free=c.R.free.filter(x=>x!==c.i)})}
+  fill(rem(),rows);
+  UN.push(...rem());
+  ST[g]={tot:all.length,el:pool.length,cap,al:0,qe:qp.reduce((t,x)=>t+x.R.free.length,0)};
+ }
+ byP=new Map();byS=new Map();out.forEach((v,i)=>{byP.set(i,v);const p=PM.get(i);byS.set(key(v.r,v.s),p);ST[p.g].al++});
+ for(const g of['M','F'])ST[g].res=ROWS.filter(r=>PG[r.pre]===g).reduce((t,r)=>t+r.seats.filter(s=>res.has(r.id+'-'+s)||BLOCK.has(r.id+'-'+s)).length,0)}
+// ---------- render ----------
+const hue=a=>Math.max(0,200-band(a)/5*9);
+function seatH(R,i){const k=key(R,i),sn=R.seats[i],p=byS.get(k);
+ if(BLOCK.has(k))return`<div class="s r" data-k="${k}" title="${k} · Backend block">B</div>`;
+ if(res.has(k))return`<div class="s r" data-k="${k}" title="${k} · reserved">R</div>`;
+ if(!p){const q=QS.get(k);return`<div class="s ${q?'q':'e'}" data-k="${k}" title="${k}${q?' · आयु '+q:''}">${sn}</div>`}
+ const c=isCh(p);return`<div class="s${p.s?' sk':''}${c?' ch':''}" data-k="${k}" style="--h:${hue(p.a)}" title="${E(k+' · '+p.n+' · '+p.a)}">${c?'C':p.s?'S':sn}</div>`}
+function blk(R){let h=`<div class="blk"><span class="rl" data-r="${R.id}">${R.id}</span>`;for(let i=0;i<R.n;i++){if(R.gaps.includes(i))h+='<span class="gap">⟷</span>';h+=seatH(R,i)}return h+'</div>'}
+function renderMap(){const F=FLOORS[+$('#floor').value||0];if(!F)return;let h='',last='';
+ F.lines.forEach(l=>{const g=PG[l[0].pre]||'';if(g!==last){h+=`<div class="sec">${g==='M'?'पुरुष':g==='F'?'महिला':'अन्य'}</div>`;last=g}h+=`<div class="ln">${l.map(blk).join('')}</div>`});
+ $('#map').innerHTML=h;
+ const bs=[...new Set(P.filter(p=>byP.has(p.i)).map(p=>band(p.a)))].sort((a,b)=>b-a);
+ $('#legend').innerHTML=bs.map(b=>`<span style="--h:${hue(b)}">${b}–${b+4}</span>`).join('')+'<span style="background:none;border:2px solid #d4a017">S Shaikh</span><span style="background:none;box-shadow:inset 0 -4px 0 var(--acc2)">C Chair</span><span style="background:none;border:1px dashed var(--acc)">आयु-आरक्षित</span><span style="background:none;border:1px solid var(--res)">B/R block</span>'}
+function renderSum(){const nm={M:'पुरुष',F:'महिला'};
+ $('#sum').innerHTML=['M','F'].map(g=>{const s=ST[g];return`<div class="card"><h2>${nm[g]}</h2><div><span class="big">${s.al}</span> / ${s.el} को seat</div><div class="m">कुल ${s.tot} · उपलब्ध seats ${s.cap} · blocked ${s.res}${s.qe?' · आयु-आरक्षित खाली '+s.qe:''}</div>${s.el>s.cap?`<div class="warn">${s.el-s.cap} को seat नहीं (seats कम)</div>`:''}</div>`}).join('')+`<div class="card"><h2>Shaikh / Chair</h2><div>Shaikh ${P.filter(p=>p.s).length} · Chair ${P.filter(isCh).length}</div><div class="m">${cfg.minAge} वर्ष से कम: ${EX.length}</div></div>`}
+const note=p=>[p.s?'Shaikh':'',isCh(p)?'Chair':''].filter(Boolean).join(', ');
+const sno=v=>v.r.seats[v.s];
+function renderList(){const g=$('#fg').value,r=$('#fr').value.trim().toUpperCase(),q=$('#fs').value.trim().toLowerCase();
+ const rows=P.filter(p=>byP.has(p.i)).map(p=>({p,v:byP.get(p.i)})).filter(x=>(!g||x.p.g===g)&&(!r||x.v.r.id===r)&&(!q||x.p.i.includes(q)||x.p.n.toLowerCase().includes(q)))
+  .sort((a,b)=>a.p.g.localeCompare(b.p.g)||(PO[a.v.r.id]??999)-(PO[b.v.r.id]??999)||a.v.s-b.v.s);
+ $('#lc').textContent=rows.length+' प्रविष्टियाँ';
+ $('#lb').innerHTML=rows.map(({p,v})=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'पुरुष':'महिला'}</td><td>${p.a}</td><td class="hm">${bl(p.a)}</td><td>${v.r.id}</td><td>${sno(v)}</td><td class="hm">${E(note(p))}</td></tr>`).join('')}
+function renderAges(){$('#ag').innerHTML=['M','F'].map(g=>{const m=new Map();
+ P.filter(p=>p.g===g&&byP.has(p.i)).forEach(p=>{const b=band(p.a),o0=PO[byP.get(p.i).r.id]??0;let o=m.get(b);if(!o){o={n:0,a:o0,z:o0};m.set(b,o)}o.n++;o.a=Math.min(o.a,o0);o.z=Math.max(o.z,o0)});
+ const nm=n=>Object.keys(PO).find(k=>PO[k]===n&&PG[RID[k].pre]===g)||'';
+ const tr=[...m].sort((a,b)=>b[0]-a[0]).map(([b,o])=>`<tr><td>${b}–${b+4}</td><td>${o.n}</td><td>${E(Object.keys(PO).filter(k=>PO[k]===o.a)[0]||'')}${o.a!==o.z?' → '+E(Object.keys(PO).filter(k=>PO[k]===o.z)[0]||''):''}</td></tr>`).join('');
+ return`<div><h2>${g==='M'?'पुरुष':'महिला'}</h2><div class="tw"><table><thead><tr><th>आयु वर्ग</th><th>संख्या</th><th>पंक्तियाँ</th></tr></thead><tbody>${tr}</tbody></table></div></div>`}).join('')}
+function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,'seats पूरी']),...EX.map(p=>[p,cfg.minAge+' वर्ष से कम'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'पुरुष':'महिला'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
+function renderData(){const all=[...W,...W2];$('#status').textContent=`स्रोत: ${loadedFrom} · ${P.length} सदस्य · ${ROWS.length} पंक्तियाँ · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}`;
+ $('#warn').innerHTML=all.length?`<div class="warn" style="margin-top:10px">सूचनाएँ (${all.length})</div><ul class="w">${all.slice(0,40).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
+function refresh(save){if(save){LS.set('res',[...res]);LS.set('chairL',[...chairL])}compute();renderSum();renderMap();renderList();renderAges();renderUn();renderData();
+ $('#rinfo').textContent='Reserved: '+res.size;$('#src').textContent=P.length+' सदस्य · '+loadedFrom}
+// ---------- events ----------
+$('#minAge').onchange=e=>{cfg.minAge=Math.max(0,+e.target.value||0);refresh()};$('#wall').onchange=e=>{cfg.wall=e.target.value;refresh()};
+$('#floor').onchange=renderMap;$('#zoom').oninput=e=>document.documentElement.style.setProperty('--sz',e.target.value+'px');
+$('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'};
+const TABS=['map','list','ages','un','set','data'];
+function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('act',x.dataset.t===t));TABS.forEach(x=>$('#t-'+x).classList.toggle('hid',x!==t))}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+['fg','fr','fs'].forEach(i=>$('#'+i).oninput=renderList);
+let rm=false;$('#rmode').onclick=()=>{rm=!rm;$('#rmode').textContent='Reserve mode: '+(rm?'चालू':'बंद');$('#rmode').classList.toggle('on',rm)};
+$('#map').onclick=e=>{const l=e.target.closest('.rl'),s=e.target.closest('.s');
+ if(l&&rm){const R=RID[l.dataset.r],ks=R.seats.map(n=>R.id+'-'+n),all=ks.every(k=>res.has(k));ks.forEach(k=>all?res.delete(k):res.add(k));refresh(1);return}
+ if(!s)return;const k=s.dataset.k;if(rm){if(!BLOCK.has(k)){res.has(k)?res.delete(k):res.add(k);refresh(1)}return}
+ const p=byS.get(k),d=$('#detail');d.textContent='';if(!p){d.textContent=k+(BLOCK.has(k)?' · Backend block':res.has(k)?' · Reserved':QS.has(k)?' · आयु '+QS.get(k)+' के लिए आरक्षित':' · खाली');return}
+ d.append(Object.assign(document.createElement('div'),{textContent:`${k} · ${p.n} · ITS ${p.i} · आयु ${p.a} (${bl(p.a)}) ${note(p)?'· '+note(p):''}`}))};
+function locate(k){const id=k.replace(/-\d+$/,''),R=RID[id];if(!R)return;$('#floor').value=R.fl;tab('map');renderMap();const el=document.querySelector(`.s[data-k="${k}"]`);if(el){el.classList.add('hi');el.scrollIntoView({block:'center',inline:'center'})}}
+$('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase(),b=$('#qres');if(q.length<3){b.classList.add('hid');return}
+ const m=P.filter(p=>p.i.includes(q)||p.n.toLowerCase().includes(q)).slice(0,6);b.classList.remove('hid');b.textContent='';if(!m.length){b.textContent='कोई नहीं मिला';return}
+ m.forEach(p=>{const v=byP.get(p.i),d=document.createElement('div');d.textContent=`${p.n} · ITS ${p.i} · आयु ${p.a} · `+(v?`पंक्ति ${v.r.id}, seat ${sno(v)} `:`seat नहीं (${p.a<cfg.minAge?cfg.minAge+' वर्ष से कम':'seats पूरी'}) `);
+  if(v){const bt=document.createElement('button');bt.textContent='Map पर दिखाएँ';bt.onclick=()=>locate(key(v.r,v.s));d.append(bt)}b.append(d)})};
+const rng=()=>{const R=RID[$('#rr').value];if(!R)return[];const a=+$('#r1').value||1,z=+$('#r2').value||a;return R.seats.filter(s=>s>=a&&s<=z).map(s=>R.id+'-'+s)};
+$('#rr').onchange=()=>{const R=RID[$('#rr').value];$('#r1').value=R.seats[0];$('#r2').value=R.seats[R.n-1]};
+$('#rdo').onclick=()=>{rng().forEach(k=>res.add(k));refresh(1)};$('#rundo').onclick=()=>{rng().forEach(k=>res.delete(k));refresh(1)};$('#rclr').onclick=()=>{res.clear();refresh(1)};
+// ---------- loading ----------
+function sheetUrl(k){return CFG.URLS[k]||`https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(CFG.TABS[k])}`}
+async function fetchTab(k,opt){try{const r=await fetch(sheetUrl(k),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return parseCSV(await r.text())}catch(e){if(opt)return null;throw new Error('"'+CFG.TABS[k]+'" tab नहीं पढ़ सका ('+e.message+'). Sheet को "Anyone with the link – Viewer" करें और SHEET_ID जाँचें।')}}
+function loadAll(a,from){loadedFrom=from;const main=parseMain(a.main);const maps=[parseMap(a.ground,0,CFG.TABS.ground),parseMap(a.first,1,CFG.TABS.first)];setup(main,maps,parseBackend(a.backend))}
+async function loadSheet(){if(!CFG.SHEET_ID&&!CFG.URLS.main){$('#src').textContent='Sheet जुड़ी नहीं है';$('#status').textContent='public/config.js में SHEET_ID डालें, या ऊपर Excel अपलोड करें।';tab('data');return}
+ $('#src').textContent='Google Sheet से लोड हो रहा है…';
+ try{const [main,ground,first,backend]=await Promise.all([fetchTab('main'),fetchTab('ground'),fetchTab('first'),fetchTab('backend',1)]);loadAll({main,ground,first,backend},'Google Sheet · '+new Date().toLocaleTimeString())}
+ catch(e){$('#src').textContent='लोड नहीं हुआ';$('#status').textContent=e.message;tab('data')}}
+$('#reload').onclick=loadSheet;$('#sid').value=CFG.SHEET_ID||'';$('#sidsave').onclick=()=>{const v=$('#sid').value.trim().replace(/^.*\/d\/([\w-]+).*$/,'$1');CFG.SHEET_ID=v;try{localStorage.setItem('sid',v)}catch(e){}loadSheet()};
+$('#xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(typeof XLSX==='undefined')throw new Error('Excel reader लोड नहीं हुआ (internet जाँचें)');
+ const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),names=wb.SheetNames;
+ const find=(k,alt)=>names.find(n=>norm(n)===norm(CFG.TABS[k]))||names.find(n=>norm(n).includes(alt));
+ const get=n=>n?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true}).map(r=>r.map(c=>typeof c==='number'?String(c):String(c==null?'':c).trim())):null;
+ loadAll({main:get(find('main','main')||names[0]),ground:get(find('ground','ground')),first:get(find('first','first')),backend:get(find('backend','backend'))},'अपलोड की गई Excel: '+f.name);tab('map')}catch(err){$('#status').textContent='फ़ाइल नहीं पढ़ी जा सकी: '+err.message}};
+$('#csv').onclick=async()=>{const h=['ITS','Name','Gender','Age','AgeGroup','Row','Seat','SeatCode','Shaikh','Chair','Status'],q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const L=P.slice().sort((a,b)=>{const x=byP.get(a.i),y=byP.get(b.i);return(x?PO[x.r.id]??999:9999)-(y?PO[y.r.id]??999:9999)||(x?x.s:0)-(y?y.s:0)}).map(p=>{const v=byP.get(p.i);
+  return[p.i,p.n,p.g==='M'?'Male':'Female',p.a,bl(p.a),v?v.r.id:'',v?sno(v):'',v?key(v.r,v.s):'',p.s?'Yes':'',isCh(p)?'Yes':'',v?'Allotted':(p.a<cfg.minAge?'Below min age':'No seat')].map(q).join(',')});
+ const blob=new Blob(['\ufeff'+[h.join(','),...L].join('\n')],{type:'text/csv'});
+ try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:'seat_allotment.csv',data:blob});return}}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='seat_allotment.csv';document.body.append(a);a.click();a.remove()};
+loadSheet();
+if(CFG.AUTO_REFRESH_SECONDS>0&&CFG.SHEET_ID)setInterval(loadSheet,CFG.AUTO_REFRESH_SECONDS*1000);
+</script>
+</body>
+</html>
