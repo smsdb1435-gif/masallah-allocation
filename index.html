@@ -88,7 +88,7 @@ ul.w{margin:6px 0 0;padding-left:20px;font-size:13px}
 window.APP_CONFIG = {
   SHEET_ID: "1Z_PpDJw4VaS4pfRQMgIqyoDUQ5cEM9gCLTbMfyrogc8",
   TABS: { main: "Main", ground: "Ground Floor", first: "First Floor", backend: "Backend" },
-  AUTO_REFRESH_SECONDS: 0
+  AUTO_REFRESH_SECONDS: 60
 };
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -109,12 +109,16 @@ let res=new Set(LS.get('res',[])),chairL=new Set(LS.get('chairL',[])),cfg={minAg
 let BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
 // ---------- parsing ----------
 function parseCSV(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}if(f!==''||r.length){r.push(f);R.push(r)}return R}
-function parseMain(a){const w=[];let h=-1;for(let i=0;i<Math.min(a.length,15);i++)if(a[i].some(c=>ALIAS.its.includes(norm(c)))){h=i;break}
- if(h<0)throw new Error('Main sheet में ITS_ID column नहीं मिला (tab का नाम जाँचें)');
- const col={};a[h].forEach((c,j)=>{const n=norm(c);for(const k in ALIAS)if(ALIAS[k].includes(n)&&!(k in col))col[k]=j});
- for(const k of['name','age','gender'])if(!(k in col))throw new Error('Main sheet में '+k+' column नहीं मिला');
+const DEFC={file:1,its:2,name:3,age:5,gender:6,pos:7,chair:8};
+function parseMain(a){const w=[];let h=-1;const all=new Set(Object.values(ALIAS).flat());
+ for(let i=0;i<Math.min(a.length,15);i++)if(a[i].filter(c=>all.has(norm(c))).length>=2){h=i;break}
+ const col={};
+ if(h<0){const ix=a.findIndex(r=>/^\d{6,}$/.test(String(r[DEFC.its]||'').trim()));if(ix<0)throw new Error('Main sheet में ITS data नहीं मिला (tab का नाम जाँचें)');h=ix-1;w.push('Main: header नहीं मिला; template वाले column क्रम से पढ़ा')}
+ else a[h].forEach((c,j)=>{const n=norm(c);for(const k in ALIAS)if(ALIAS[k].includes(n)&&!(k in col))col[k]=j});
+ for(const k of['its','name','age','gender'])if(!(k in col))col[k]=DEFC[k];
+ if(h<0||!Object.keys(col).some(k=>k==='pos'||k==='chair'||k==='file'))for(const k of['file','pos','chair'])if(!(k in col))col[k]=DEFC[k];
  const seen=new Set(),L=[];
- for(let i=h+1;i<a.length;i++){const r=a[i],its=String(r[col.its]||'').trim();if(!its)continue;if(seen.has(its)){w.push('ITS दोहराया: '+its);continue}seen.add(its);
+ for(let i=h+1;i<a.length;i++){const r=a[i],its=String(r[col.its]||'').trim();if(!its||!/\d/.test(its))continue;if(seen.has(its)){w.push('ITS दोहराया: '+its);continue}seen.add(its);
   const age=parseInt(r[col.age]);if(isNaN(age)){w.push('आयु नहीं मिली: '+its);continue}
   const g=String(r[col.gender]||'').trim().toLowerCase();
   L.push({i:its,n:String(r[col.name]||'').trim(),a:age,g:(g[0]==='f'||g.startsWith('म'))?'F':'M',f:'file' in col?String(r[col.file]||'').trim():'',s:'pos' in col&&/shaikh/i.test(r[col.pos]||''),c:'chair' in col&&isYes(r[col.chair])})}
@@ -122,23 +126,25 @@ function parseMain(a){const w=[];let h=-1;for(let i=0;i<Math.min(a.length,15);i+
 function parseMap(a,fl,name){const rows=[],lines=[];
  a.forEach(r=>{const lab=[],num=[];r.forEach((c,j)=>{c=String(c==null?'':c).trim();if(/^[A-Za-z]{1,6}\d{1,3}$/.test(c))lab.push({c:j,t:c.toUpperCase()});else if(/^\d{1,3}(\.0+)?$/.test(c))num.push({c:j,v:parseInt(c)})});
   if(!lab.length||!num.length)return;const bl=[];let cur=null;
-  for(const x of num){if(cur&&x.v===cur.last+1){if(x.c-cur.lastc>1)cur.gaps.push(cur.seats.length);cur.seats.push(x.v);cur.last=x.v;cur.lastc=x.c}else{cur={s:x.c,lastc:x.c,last:x.v,seats:[x.v],gaps:[]};bl.push(cur)}}
+  for(const x of num){if(cur&&(x.v===cur.last+1||(x.v>cur.last+1&&x.v-cur.last<=3&&x.c-cur.lastc===x.v-cur.last))){if(x.c-cur.lastc>1&&x.v===cur.last+1)cur.gaps.push(cur.seats.length);for(let v=cur.last+1;v<x.v;v++)cur.seats.push(v);cur.seats.push(x.v);cur.last=x.v;cur.lastc=x.c}else{cur={s:x.c,lastc:x.c,last:x.v,seats:[x.v],gaps:[]};bl.push(cur)}}
   const line=[];for(const b of bl){const L=lab.find(l=>l.c===b.s-1)||lab.find(l=>l.c===b.lastc+1);if(!L)continue;const m=L.t.match(/^([A-Z]+)(\d+)$/);line.push({id:L.t,pre:m[1],k:+m[2],n:b.seats.length,seats:b.seats,gaps:b.gaps,fl,col:b.s})}
   if(line.length){line.sort((x,y)=>x.col-y.col);lines.push(line);rows.push(...line)}});
  if(!rows.length)throw new Error('"'+name+'" sheet में seat map नहीं मिला (tab का नाम जाँचें)');
  return{name,rows,lines}}
-function parseBackend(a){const O={cfg:{},block:[],allot:[],quota:[],prio:[]};if(!a)return O;let h=-1;
- for(let i=0;i<Math.min(a.length,15);i++)if(a[i].some(c=>norm(c)==='action')){h=i;break}if(h<0)return O;
- const col={};a[h].forEach((c,j)=>{const n=norm(c);if(n&&!(n in col))col[n]=j});
- for(let i=h+1;i<a.length;i++){const r=a[i],g=k=>col[k]==null?'':String(r[col[k]]==null?'':r[col[k]]).trim();const act=g('action').toUpperCase();if(!act||act[0]==='#')continue;
+const BDEF={action:0,key:1,gender:2,row:3,from:4,to:5,agefrom:6,ageto:7,its:8,value:9,note:10};
+function parseBackend(a){const O={cfg:{},block:[],allot:[],quota:[],prio:[],w:[]};if(!a)return O;const col=Object.assign({},BDEF);
+ for(let i=0;i<Math.min(a.length,15);i++)if(a[i].some(c=>norm(c)==='action')){a[i].forEach((c,j)=>{const n=norm(c);if(n in BDEF)col[n]=j});break}
+ const ACTS=['CONFIG','BLOCK','ALLOT','AGEQUOTA','PRIORITY'];
+ for(let i=0;i<a.length;i++){const r=a[i],g=k=>String(r[col[k]]==null?'':r[col[k]]).trim();const act=g('action').toUpperCase();if(!act||act[0]==='#'||act==='ACTION')continue;
+  if(!ACTS.includes(act)){O.w.push('Backend: अज्ञात Action "'+act+'" (पंक्ति '+(i+1)+')');continue}
   if(act==='CONFIG')O.cfg[norm(g('key'))]=g('value');
   else if(act==='BLOCK')O.block.push({row:g('row').toUpperCase(),from:parseInt(g('from')),to:parseInt(g('to'))});
-  else if(act==='ALLOT')O.allot.push({its:g('its'),row:g('row').toUpperCase(),seat:parseInt(g('from')||g('value'))});
+  else if(act==='ALLOT')O.allot.push({its:g('its')||g('value'),row:g('row').toUpperCase(),seat:parseInt(g('from'))});
   else if(act==='AGEQUOTA'){const f=parseInt(g('agefrom'));O.quota.push({row:g('row').toUpperCase(),from:parseInt(g('from')),to:parseInt(g('to')),aMin:f,aMax:g('ageto')?parseInt(g('ageto')):f+4})}
   else if(act==='PRIORITY')O.prio.push({g:/^f|^म/i.test(g('gender'))?'F':'M',pre:g('row').toUpperCase(),from:parseInt(g('from'))||1,to:parseInt(g('to'))||999,ord:parseFloat(g('value'))||i})}
  return O}
 // ---------- setup ----------
-function setup(main,maps,back){W=[...main.w];P=main.L;PM=new Map(P.map(p=>[p.i,p]));
+function setup(main,maps,back){W=[...main.w,...(back.w||[])];P=main.L;PM=new Map(P.map(p=>[p.i,p]));
  ROWS=[];FLOORS=[];maps.forEach(m=>{FLOORS.push({name:m.name,lines:m.lines});ROWS.push(...m.rows)});RID={};
  ROWS.forEach((r,ix)=>{if(RID[r.id])W.push('पंक्ति दोहराई: '+r.id);r.ix=ix;RID[r.id]=r});
  const mx={};ROWS.forEach(r=>mx[r.pre]=Math.max(mx[r.pre]||0,r.k));ROWS.forEach(r=>r.back=r.k===mx[r.pre]);
@@ -167,8 +173,8 @@ function place(R,list,out){const S=R.free,ch=list.filter(isCh),ot=list.filter(p=
  const u=new Set([...wall,...rest]);R.free=S.filter(i=>!u.has(i))}
 let W2=[];
 function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];ST={};W2=[];
- B.allot.forEach(m=>{const p=PM.get(m.its),R=RID[m.row];if(!p||!R){W2.push('ALLOT: ITS/पंक्ति नहीं मिली '+m.its+' '+m.row);return}const i=R.seats.indexOf(m.seat);const k=R.id+'-'+m.seat;
-  if(i<0||BLOCK.has(k)||man.has(k)||done.has(p.i)){W2.push('ALLOT नहीं हो सका: '+m.its+' → '+k);return}out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i)});
+ B.allot.forEach(m=>{const p=PM.get(m.its),R=RID[m.row];if(!p||!R){W2.push(!m.its?'ALLOT पंक्ति में ITS खाली है (Row '+m.row+'): ITS column भरें, या Action के आगे # लगाएँ':!p?'ALLOT: ITS '+m.its+' Main sheet में नहीं मिला':'ALLOT: पंक्ति '+m.row+' map में नहीं मिली');return}const i=R.seats.indexOf(m.seat);const k=R.id+'-'+m.seat;
+  if(isNaN(m.seat)){W2.push('ALLOT: From (seat नंबर) खाली है: ITS '+m.its);return}if(i<0||BLOCK.has(k)||man.has(k)||done.has(p.i)){W2.push('ALLOT नहीं हो सका: ITS '+m.its+' → '+k+(i<0?' (यह seat नंबर पंक्ति में नहीं है)':BLOCK.has(k)?' (seat block है)':man.has(k)||done.has(p.i)?' (seat या सदस्य दोबारा आया)':''));return}out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i)});
  for(const g of['M','F']){
   const rows=ROWS.filter(r=>(r.id in PO)&&PG[r.pre]===g).sort((x,y)=>PO[x.id]-PO[y.id]).map(r=>({id:r.id,n:r.n,back:r.back,free:cOut(r.n).filter(i=>{const k=key(r,i);return!BLOCK.has(k)&&!res.has(k)&&!man.has(k)})}));
   const cap=rows.reduce((t,r)=>t+r.free.length,0),all=P.filter(p=>p.g===g);
@@ -245,7 +251,7 @@ $('#rdo').onclick=()=>{rng().forEach(k=>res.add(k));refresh(1)};$('#rundo').oncl
 // ---------- loading ----------
 function sheetUrl(k){return CFG.URLS[k]||`https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(CFG.TABS[k])}`}
 let LOGS=[];
-const gv=(k,fmt)=>`https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=${fmt}&headers=0&sheet=${encodeURIComponent(CFG.TABS[k])}`;
+const gv=(k,fmt)=>`https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=${fmt}&headers=0&_=${Date.now()}&sheet=${encodeURIComponent(CFG.TABS[k])}`;
 function jsonpTab(k){return new Promise((res,rej)=>{const cb='__g'+k+Date.now(),sc=document.createElement('script');let t;
  const done=()=>{clearTimeout(t);delete window[cb];sc.remove()};t=setTimeout(()=>{done();rej(new Error('timeout'))},20000);
  window[cb]=r=>{done();if(!r||r.status==='error'){rej(new Error((r&&r.errors&&r.errors[0]&&(r.errors[0].detailed_message||r.errors[0].message))||'gviz error'));return}
