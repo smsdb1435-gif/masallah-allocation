@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<title>Masjid Seat Allotment</title>
+<title>Anjuman-E-Mohammedi, Burhani Mohalla, Udaipur · Masallah Allocation Sherullah 1448 H</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e7c7b">
 <style>
@@ -16,7 +16,7 @@ h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 8px}
 main{padding:12px 14px;max-width:1500px;margin:0 auto}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.big{font-size:22px;font-weight:700}.m{color:var(--mut);font-size:13px}.warn{color:var(--acc2)}
+.sub2{color:var(--acc);font-weight:600;margin:2px 0 4px}.big{font-size:22px;font-weight:700}.m{color:var(--mut);font-size:13px}.warn{color:var(--acc2)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
 label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
 input,select,button,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
@@ -29,7 +29,7 @@ button{cursor:pointer}button.p{background:var(--acc);color:#fff;border-color:var
 .rl{position:absolute;white-space:nowrap;font-size:calc(var(--sz)*.38);cursor:pointer;color:var(--acc);z-index:1}.nt{position:absolute;white-space:nowrap;font-size:calc(var(--sz)*.36);color:var(--mut);pointer-events:none}.mapc{position:relative}.pw{max-width:560px;margin:0 auto;padding:22px 14px}#pres .big2{font-size:34px;font-weight:700;color:var(--acc);margin:8px 0}#pres{margin-top:14px;font-size:17px}
 .s{position:absolute;width:var(--sz);height:calc(var(--sz)*1.1);font-size:calc(var(--sz)*.4);display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;color:var(--ink);background:hsl(var(--h) var(--sat) var(--lig));user-select:none;flex:none}
 .s.e{background:transparent;border:1px dashed var(--line);color:var(--mut)}
-.s.q{background:transparent;border:1px dashed var(--acc);color:var(--acc)}
+.s.cs{border:1px dashed var(--acc2);color:var(--acc2)}.s.q{background:transparent;border:1px dashed var(--acc);color:var(--acc)}
 .s.r{background:repeating-linear-gradient(45deg,var(--res),var(--res) 3px,transparent 3px,transparent 6px);border:1px solid var(--res);color:var(--mut)}
 .s.sk{outline:2px solid #d4a017;outline-offset:-1px;font-weight:700}
 .s.ch{box-shadow:inset 0 -5px 0 var(--acc2);font-weight:700}
@@ -51,14 +51,14 @@ ul.w{margin:6px 0 0;padding-left:20px;font-size:13px}
 </head>
 <body>
 <div id="pubUI"><div class="pw">
- <h1>Masjid Seat Allotment</h1><p class="m" id="psrc">डेटा लोड हो रहा है…</p>
+ <h1>Anjuman-E-Mohammedi,<br>Burhani Mohalla, Udaipur</h1><div class="sub2">Masallah Allocation Sherullah 1448 H</div><p class="m" id="psrc">डेटा लोड हो रहा है…</p>
  <div class="card"><label>अपना ITS नंबर डालें<input id="pq" inputmode="numeric" autocomplete="off" placeholder="ITS number" style="width:100%;font-size:20px"></label><div class="bar" style="margin:12px 0 0"><button class="p" id="pgo" style="width:100%">Seat देखें</button></div><div id="pres"></div></div>
  <p class="m" style="margin-top:18px"><a href="#" id="admlink">Admin login</a></p>
  <div id="login" class="card hid"><label>Admin password<input type="password" id="lpw" style="width:100%"></label><div class="bar" style="margin:10px 0 0"><button class="p" id="lgo">Login</button><button id="lcx">रद्द</button></div><div class="warn" id="lerr"></div></div>
 </div></div>
 <div id="adminUI" class="hid">
 <header>
- <div><h1>Masjid Seat Allotment</h1><div class="m" id="src">डेटा लोड हो रहा है…</div></div>
+ <div><h1>Anjuman-E-Mohammedi,<br>Burhani Mohalla, Udaipur</h1><div class="sub2">Masallah Allocation Sherullah 1448 H</div><div class="m" id="src">डेटा लोड हो रहा है…</div></div>
  <div class="bar" style="margin:0;width:100%;max-width:520px"><label style="flex:1">ITS नंबर या नाम से अपनी seat खोजें<input id="q" placeholder="ITS no. / नाम" autocomplete="off" style="width:100%"></label><button id="theme" aria-label="theme">◐</button><button id="logout">Logout</button></div>
 </header>
 <main>
@@ -114,9 +114,9 @@ const norm=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const isYes=v=>{v=String(v==null?'':v).trim().toLowerCase();return v!==''&&!['no','n','0','false','-','na','nil'].includes(v)};
 const ALIAS={its:['its','itsid','itsno'],name:['fullname','name'],age:['age'],gender:['gender','sex'],file:['tanzeemfileno','tanzeemfile','fileno'],pos:['position'],chair:['chair','chairrequired']};
 const DEF_PRIO=[['M','GM'],['M','GP'],['M','GMG'],['F','MSL'],['F','MML'],['F','LMS'],['F','LP'],['F','LM']];
-let P=[],PM=new Map(),ROWS=[],RID={},FLOORS=[],B={cfg:{},block:[],allot:[],quota:[],prio:[]},PRIO=[],PG={},PO={},W=[];
+let P=[],PM=new Map(),ROWS=[],RID={},FLOORS=[],B={cfg:{},block:[],allot:[],quota:[],prio:[],chairseat:[]},PRIO=[],PG={},PO={},W=[];
 let res=new Set(LS.get('res',[])),chairL=new Set(LS.get('chairL',[])),cfg={minAge:10,wall:'both',chairF:['MSL4','MSL5'],chairM:[]};
-let BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
+let CSET=new Set(),CSI={n:0,u:0},BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
 // ---------- parsing ----------
 function parseCSV(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}if(f!==''||r.length){r.push(f);R.push(r)}return R}
 const DEFC={file:1,its:2,name:3,age:5,gender:6,pos:7,chair:8};
@@ -144,14 +144,15 @@ function parseMap(a,fl,name){const rows=[],notes=[];let minRi=1e9,maxRi=0,maxC=0
  const nt=notes.filter(n=>n.ri>=minRi-2&&n.ri<=maxRi+1&&n.t.length<40);nt.forEach(n=>{minRi=Math.min(minRi,n.ri);maxRi=Math.max(maxRi,n.ri);maxC=Math.max(maxC,n.c)});
  return{name,rows,notes:nt,minRi,maxRi,maxC}}
 const BDEF={action:0,key:1,gender:2,row:3,from:4,to:5,agefrom:6,ageto:7,its:8,value:9,note:10};
-function parseBackend(a){const O={cfg:{},block:[],allot:[],quota:[],prio:[],w:[]};if(!a)return O;const col=Object.assign({},BDEF);
+function parseBackend(a){const O={cfg:{},block:[],allot:[],quota:[],prio:[],chairseat:[],w:[]};if(!a)return O;const col=Object.assign({},BDEF);
  for(let i=0;i<Math.min(a.length,15);i++)if(a[i].some(c=>norm(c)==='action')){a[i].forEach((c,j)=>{const n=norm(c);if(n in BDEF)col[n]=j});break}
- const ACTS=['CONFIG','BLOCK','ALLOT','AGEQUOTA','PRIORITY'];
+ const ACTS=['CONFIG','BLOCK','ALLOT','AGEQUOTA','PRIORITY','CHAIRSEAT'];
  for(let i=0;i<a.length;i++){const r=a[i],g=k=>String(r[col[k]]==null?'':r[col[k]]).trim();const act=g('action').toUpperCase();if(!act||act[0]==='#'||act==='ACTION')continue;
   if(!ACTS.includes(act)){O.w.push('Backend: अज्ञात Action "'+act+'" (पंक्ति '+(i+1)+')');continue}
   if(act==='CONFIG')O.cfg[norm(g('key'))]=g('value');
   else if(act==='BLOCK')O.block.push({row:g('row').toUpperCase(),from:parseInt(g('from')),to:parseInt(g('to'))});
   else if(act==='ALLOT')O.allot.push({its:g('its')||g('value'),row:g('row').toUpperCase(),seat:parseInt(g('from'))});
+  else if(act==='CHAIRSEAT')O.chairseat.push({row:g('row').toUpperCase(),from:parseInt(g('from')),to:parseInt(g('to'))});
   else if(act==='AGEQUOTA'){const f=parseInt(g('agefrom'));O.quota.push({row:g('row').toUpperCase(),from:parseInt(g('from')),to:parseInt(g('to')),aMin:f,aMax:g('ageto')?parseInt(g('ageto')):f+4})}
   else if(act==='PRIORITY')O.prio.push({g:/^f|^म/i.test(g('gender'))?'F':'M',pre:g('row').toUpperCase(),from:parseInt(g('from'))||1,to:parseInt(g('to'))||999,ord:parseFloat(g('value'))||i})}
  return O}
@@ -165,6 +166,7 @@ function setup(main,maps,back){W=[...main.w,...(back.w||[])];P=main.L;PM=new Map
  const c=B.cfg;cfg={minAge:c.minage!==undefined&&!isNaN(parseInt(c.minage))?parseInt(c.minage):10,wall:['left','right','both'].includes((c.wallside||'').toLowerCase())?c.wallside.toLowerCase():'both',
   chairF:c.chairrowsfemale!==undefined?c.chairrowsfemale.split(/[\s,;]+/).filter(Boolean).map(s=>s.toUpperCase()):['MSL4','MSL5'],chairM:(c.chairrowsmale||'').split(/[\s,;]+/).filter(Boolean).map(s=>s.toUpperCase())};
  BLOCK=new Set();B.block.forEach(b=>{const R=RID[b.row];if(!R){W.push('BLOCK: पंक्ति नहीं मिली '+b.row);return}R.seats.forEach(s=>{if((isNaN(b.from)||s>=b.from)&&(isNaN(b.to)||s<=b.to))BLOCK.add(R.id+'-'+s)})});
+ CSET=new Set();B.chairseat.forEach(c=>{const R=RID[c.row];if(!R){W.push('CHAIRSEAT: पंक्ति नहीं मिली '+c.row);return}R.seats.forEach(x=>{if((isNaN(c.from)||x>=c.from)&&(isNaN(c.to)||x<=c.to))CSET.add(R.id+'-'+x)})});
  QS=new Map();B.quota.forEach(q=>{const R=RID[q.row];if(!R){W.push('AGEQUOTA: पंक्ति नहीं मिली '+q.row);return}R.seats.forEach(s=>{if(s>=q.from&&s<=q.to)QS.set(R.id+'-'+s,q.aMin+'–'+q.aMax)})});
  $('#minAge').value=cfg.minAge;$('#wall').value=cfg.wall;
  $('#floor').innerHTML=FLOORS.map((f,i)=>`<option value="${i}">${E(f.name)}</option>`).join('');
@@ -184,7 +186,7 @@ function place(R,list,out){const S=R.free,ch=list.filter(isCh),ot=list.filter(p=
  ch.forEach((p,j)=>out.set(p.i,{r:RID[R.id],s:wall[j]}));ot.forEach((p,j)=>out.set(p.i,{r:RID[R.id],s:rest[j]}));
  const u=new Set([...wall,...rest]);R.free=S.filter(i=>!u.has(i))}
 let W2=[];
-function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];ST={};W2=[];
+function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];ST={};W2=[];CSI={n:0,u:0};
  B.allot.forEach(m=>{const p=PM.get(m.its),R=RID[m.row];if(!p||!R){W2.push(!m.its?'ALLOT पंक्ति में ITS खाली है (Row '+m.row+'): ITS column भरें, या Action के आगे # लगाएँ':!p?'ALLOT: ITS '+m.its+' Main sheet में नहीं मिला':'ALLOT: पंक्ति '+m.row+' map में नहीं मिली');return}const i=R.seats.indexOf(m.seat);const k=R.id+'-'+m.seat;
   if(isNaN(m.seat)){W2.push('ALLOT: From (seat नंबर) खाली है: ITS '+m.its);return}if(i<0||BLOCK.has(k)||man.has(k)||done.has(p.i)){W2.push('ALLOT नहीं हो सका: ITS '+m.its+' → '+k+(i<0?' (यह seat नंबर पंक्ति में नहीं है)':BLOCK.has(k)?' (seat block है)':man.has(k)||done.has(p.i)?' (seat या सदस्य दोबारा आया)':''));return}out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i)});
  for(const g of['M','F']){
@@ -193,10 +195,15 @@ function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];
   all.filter(p=>p.a<cfg.minAge&&!done.has(p.i)).forEach(p=>EX.push(p));
   const pool=all.filter(p=>p.a>=cfg.minAge&&!done.has(p.i)).sort(cmp);
   const qp=[];B.quota.forEach(q=>{const R=rows.find(r=>r.id===q.row);if(!R)return;const base=RID[R.id],take=[];R.free=R.free.filter(i=>{const sn=base.seats[i];if(sn>=q.from&&sn<=q.to){take.push(i);return false}return true});qp.push({q,R:{id:R.id,n:R.n,back:R.back,free:take}})});
+  const cs=[];B.chairseat.forEach(c=>{const R=rows.find(r=>r.id===c.row);if(!R)return;const base=RID[R.id];R.free=R.free.filter(i=>{const sn=base.seats[i];if((isNaN(c.from)||sn>=c.from)&&(isNaN(c.to)||sn<=c.to)){cs.push({R,i,o:PO[R.id]});return false}return true})});
+  cs.sort((a,b)=>a.o-b.o||a.i-b.i);
   const fill=(list,rs)=>{const q=list.slice();for(const R of rs){if(!q.length)break;const t=q.splice(0,R.free.length);if(t.length)place(R,t,out)}};
   const rem=()=>pool.filter(p=>!out.has(p.i));
   fill(rem().filter(p=>p.s),rows);
   qp.forEach(({q,R})=>{const l=rem().filter(p=>!p.s&&p.a>=q.aMin&&p.a<=q.aMax).slice(0,R.free.length);if(l.length)place(R,l,out)});
+  let cu=0;rem().filter(p=>isCh(p)&&!p.s).forEach(p=>{if(cu>=cs.length)return;const c=cs[cu++];out.set(p.i,{r:RID[c.R.id],s:c.i})});
+  cs.slice(cu).forEach(c=>c.R.free.push(c.i));rows.forEach(R=>{const f=new Set(R.free);R.free=cOut(R.n).filter(i=>f.has(i))});
+  CSI.n+=cs.length;CSI.u+=cu;
   const cr=g==='F'?cfg.chairF:cfg.chairM;
   if(cr.length){const cand=[];cr.forEach((id,ri)=>{const R=rows.find(r=>r.id===id);if(R)R.free.forEach(i=>cand.push({R,i,d:wd(i,R.n,R.back),ri}))});cand.sort((a,b)=>a.d-b.d||a.ri-b.ri||a.i-b.i);
    rem().filter(isCh).forEach((p,j)=>{const c=cand[j];if(!c)return;out.set(p.i,{r:RID[c.R.id],s:c.i});c.R.free=c.R.free.filter(x=>x!==c.i)})}
@@ -211,7 +218,7 @@ const hue=a=>Math.max(0,200-band(a)/5*9);
 function seatH(R,i,lx,ty){const k=key(R,i),sn=R.seats[i],p=byS.get(k),pos=`left:${lx}px;top:${ty}px`;
  if(BLOCK.has(k))return`<div class="s r" data-k="${k}" style="${pos}" title="${k} · Backend block">B</div>`;
  if(res.has(k))return`<div class="s r" data-k="${k}" style="${pos}" title="${k} · reserved">R</div>`;
- if(!p){const q=QS.get(k);return`<div class="s ${q?'q':'e'}" data-k="${k}" style="${pos}" title="${k}${q?' · आयु '+q:''}">${sn}</div>`}
+ if(!p){const q=QS.get(k);return`<div class="s ${q?'q':CSET.has(k)?'e cs':'e'}" data-k="${k}" style="${pos}" title="${k}${q?' · आयु '+q:''}">${sn}</div>`}
  const c=isCh(p);return`<div class="s${p.s?' sk':''}${c?' ch':''}" data-k="${k}" style="--h:${hue(p.a)};${pos}" title="${E(k+' · '+p.n+' · '+p.a)}">${c?'C':p.s?'S':sn}</div>`}
 function renderMap(){const F=FLOORS[+$('#floor').value||0];if(!F)return;const sz=+$('#zoom').value||24,u=sz+2,rh=Math.round(sz*1.1)+2,top=ri=>(ri-F.minRi)*rh;let h='';
  F.notes.forEach(n=>{h+=`<span class="nt" style="left:${n.c*u}px;top:${top(n.ri)}px;line-height:${rh}px">${E(n.t)}</span>`});
@@ -219,9 +226,9 @@ function renderMap(){const F=FLOORS[+$('#floor').value||0];if(!F)return;const sz
   h+=`<span class="rl" data-r="${R.id}" style="${L};top:${top(R.ri)}px;line-height:${rh}px">${R.id}</span>`;for(let i=0;i<R.n;i++)h+=seatH(R,i,R.cols[i]*u,top(R.ri))});
  $('#map').innerHTML=`<div class="mapc" style="width:${(F.maxC+3)*u}px;height:${(F.maxRi-F.minRi+2)*rh}px">${h}</div>`;
  const bs=[...new Set(P.filter(p=>byP.has(p.i)).map(p=>band(p.a)))].sort((a,b)=>b-a);
- $('#legend').innerHTML=bs.map(b=>`<span style="--h:${hue(b)}">${b}–${b+4}</span>`).join('')+'<span style="background:none;border:2px solid #d4a017">S Shaikh</span><span style="background:none;box-shadow:inset 0 -4px 0 var(--acc2)">C Chair</span><span style="background:none;border:1px dashed var(--acc)">आयु-आरक्षित</span><span style="background:none;border:1px solid var(--res)">B/R block</span>'}
+ $('#legend').innerHTML=bs.map(b=>`<span style="--h:${hue(b)}">${b}–${b+4}</span>`).join('')+'<span style="background:none;border:2px solid #d4a017">S Shaikh</span><span style="background:none;box-shadow:inset 0 -4px 0 var(--acc2)">C Chair</span><span style="background:none;border:1px dashed var(--acc)">आयु-आरक्षित</span><span style="background:none;border:1px dashed var(--acc2)">Chair हेतु तय (खाली)</span><span style="background:none;border:1px solid var(--res)">B/R block</span>'}
 function renderSum(){const nm={M:'पुरुष',F:'महिला'};
- $('#sum').innerHTML=['M','F'].map(g=>{const s=ST[g];return`<div class="card"><h2>${nm[g]}</h2><div><span class="big">${s.al}</span> / ${s.el} को seat</div><div class="m">कुल ${s.tot} · उपलब्ध seats ${s.cap} · blocked ${s.res}${s.qe?' · आयु-आरक्षित खाली '+s.qe:''}</div>${s.el>s.cap?`<div class="warn">${s.el-s.cap} को seat नहीं (seats कम)</div>`:''}</div>`}).join('')+`<div class="card"><h2>Shaikh / Chair</h2><div>Shaikh ${P.filter(p=>p.s).length} · Chair ${P.filter(isCh).length}</div><div class="m">${cfg.minAge} वर्ष से कम: ${EX.length}</div></div>`}
+ $('#sum').innerHTML=['M','F'].map(g=>{const s=ST[g];return`<div class="card"><h2>${nm[g]}</h2><div><span class="big">${s.al}</span> / ${s.el} को seat</div><div class="m">कुल ${s.tot} · उपलब्ध seats ${s.cap} · blocked ${s.res}${s.qe?' · आयु-आरक्षित खाली '+s.qe:''}</div>${s.el>s.cap?`<div class="warn">${s.el-s.cap} को seat नहीं (seats कम)</div>`:''}</div>`}).join('')+`<div class="card"><h2>Shaikh / Chair</h2><div>Shaikh ${P.filter(p=>p.s).length} · Chair ${P.filter(isCh).length}</div><div class="m">Chair हेतु तय seats ${CSI.n}, उनमें chair वाले ${CSI.u}${CSI.n>CSI.u?' (बाक़ी '+(CSI.n-CSI.u)+' दूसरों को दीं)':''}</div><div class="m">${cfg.minAge} वर्ष से कम: ${EX.length}</div></div>`}
 const note=p=>[p.s?'Shaikh':'',isCh(p)?'Chair':''].filter(Boolean).join(', ');
 const sno=v=>v.r.seats[v.s];
 function renderList(){const g=$('#fg').value,r=$('#fr').value.trim().toUpperCase(),q=$('#fs').value.trim().toLowerCase();
@@ -235,7 +242,7 @@ function renderAges(){$('#ag').innerHTML=['M','F'].map(g=>{const m=new Map();
  const tr=[...m].sort((a,b)=>b[0]-a[0]).map(([b,o])=>`<tr><td>${b}–${b+4}</td><td>${o.n}</td><td>${E(Object.keys(PO).filter(k=>PO[k]===o.a)[0]||'')}${o.a!==o.z?' → '+E(Object.keys(PO).filter(k=>PO[k]===o.z)[0]||''):''}</td></tr>`).join('');
  return`<div><h2>${g==='M'?'पुरुष':'महिला'}</h2><div class="tw"><table><thead><tr><th>आयु वर्ग</th><th>संख्या</th><th>पंक्तियाँ</th></tr></thead><tbody>${tr}</tbody></table></div></div>`}).join('')}
 function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,'seats पूरी']),...EX.map(p=>[p,cfg.minAge+' वर्ष से कम'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'पुरुष':'महिला'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
-function renderData(){const all=[...W,...W2];$('#status').textContent=`स्रोत: ${loadedFrom} · ${P.length} सदस्य · ${ROWS.length} पंक्तियाँ · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
+function renderData(){const all=[...W,...W2];$('#status').textContent=`स्रोत: ${loadedFrom} · ${P.length} सदस्य · ${ROWS.length} पंक्तियाँ · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
  $('#warn').innerHTML=all.length?`<div class="warn" style="margin-top:10px">सूचनाएँ (${all.length})</div><ul class="w">${all.slice(0,40).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
 function refresh(save){if(save){LS.set('res',[...res]);LS.set('chairL',[...chairL])}compute();renderSum();renderMap();renderList();renderAges();renderUn();renderData();
  $('#rinfo').textContent='Reserved: '+res.size;$('#psrc').textContent='';$('#src').textContent=P.length+' सदस्य · '+loadedFrom}
@@ -251,7 +258,7 @@ let rm=false;$('#rmode').onclick=()=>{rm=!rm;$('#rmode').textContent='Reserve mo
 $('#map').onclick=e=>{const l=e.target.closest('.rl'),s=e.target.closest('.s');
  if(l&&rm){const R=RID[l.dataset.r],ks=R.seats.map(n=>R.id+'-'+n),all=ks.every(k=>res.has(k));ks.forEach(k=>all?res.delete(k):res.add(k));refresh(1);return}
  if(!s)return;const k=s.dataset.k;if(rm){if(!BLOCK.has(k)){res.has(k)?res.delete(k):res.add(k);refresh(1)}return}
- const p=byS.get(k),d=$('#detail');d.textContent='';if(!p){d.textContent=k+(BLOCK.has(k)?' · Backend block':res.has(k)?' · Reserved':QS.has(k)?' · आयु '+QS.get(k)+' के लिए आरक्षित':' · खाली');return}
+ const p=byS.get(k),d=$('#detail');d.textContent='';if(!p){d.textContent=k+(BLOCK.has(k)?' · Backend block':res.has(k)?' · Reserved':QS.has(k)?' · आयु '+QS.get(k)+' के लिए आरक्षित':CSET.has(k)?' · Chair हेतु तय, खाली':' · खाली');return}
  d.append(Object.assign(document.createElement('div'),{textContent:`${k} · ${p.n} · ITS ${p.i} · आयु ${p.a} (${bl(p.a)}) ${note(p)?'· '+note(p):''}`}))};
 function locate(k){const id=k.replace(/-\d+$/,''),R=RID[id];if(!R)return;$('#floor').value=R.fl;tab('map');renderMap();const el=document.querySelector(`.s[data-k="${k}"]`);if(el){el.classList.add('hi');el.scrollIntoView({block:'center',inline:'center'})}}
 $('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase(),b=$('#qres');if(q.length<3){b.classList.add('hid');return}
