@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Anjuman-E-Mohammedi, Burhani Mohalla, Udaipur · Masallah Allocation Sherullah 1448 H</title>
@@ -75,57 +75,59 @@ body::before{background:linear-gradient(rgba(4,38,28,.35),rgba(4,38,28,.62)),var
 main,.pw,header{background:linear-gradient(160deg,#f8e9b3,#e6c96f)}
 .card{background:var(--card)}
 th{background:var(--card)}
+
+.stk{display:block;max-width:100%;height:auto;margin:12px 0 8px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
 <div id="pubUI"><div class="hero"><div class="logo" role="img" aria-label="Anjuman-E-Mohammedi logo"></div><h1>Anjuman-E-Mohammedi</h1><div class="loc">Burhani Mohalla, Udaipur</div><div class="sub2">Masallah Allocation Sherullah 1448 H</div></div><div class="pw">
- <p class="m" id="psrc">डेटा लोड हो रहा है…</p>
- <div class="card"><label>अपना ITS नंबर डालें<input id="pq" inputmode="numeric" autocomplete="off" placeholder="ITS number" style="width:100%;font-size:20px"></label><div class="bar" style="margin:12px 0 0"><button class="p" id="pgo" style="width:100%">Seat देखें</button></div><div id="pres"></div></div>
+ <p class="m" id="psrc">Loading data…</p>
+ <div class="card"><label>Enter your ITS number<input id="pq" inputmode="numeric" autocomplete="off" placeholder="ITS number" style="width:100%;font-size:20px"></label><div class="bar" style="margin:12px 0 0"><button class="p" id="pgo" style="width:100%">View my seat</button></div><div id="pres"></div></div>
  <p class="m" style="margin-top:18px"><a href="#" id="admlink">Admin login</a></p>
- <div id="login" class="card hid"><label>Admin password<input type="password" id="lpw" style="width:100%"></label><div class="bar" style="margin:10px 0 0"><button class="p" id="lgo">Login</button><button id="lcx">रद्द</button></div><div class="warn" id="lerr"></div></div>
+ <div id="login" class="card hid"><label>Admin password<input type="password" id="lpw" style="width:100%"></label><div class="bar" style="margin:10px 0 0"><button class="p" id="lgo">Login</button><button id="lcx">Cancel</button></div><div class="warn" id="lerr"></div></div>
 </div></div>
 <div id="adminUI" class="hid">
 <div class="hero"><div class="logo" role="img" aria-label="Anjuman-E-Mohammedi logo"></div><h1>Anjuman-E-Mohammedi</h1><div class="loc">Burhani Mohalla, Udaipur</div><div class="sub2">Masallah Allocation Sherullah 1448 H</div></div><header>
- <div><div class="m" id="src">डेटा लोड हो रहा है…</div></div>
- <div class="bar" style="margin:0;width:100%;max-width:520px"><label style="flex:1">ITS नंबर या नाम से अपनी seat खोजें<input id="q" placeholder="ITS no. / नाम" autocomplete="off" style="width:100%"></label><button id="theme" aria-label="theme">◐</button><button id="logout">Logout</button></div>
+ <div><div class="m" id="src">Loading data…</div></div>
+ <div class="bar" style="margin:0;width:100%;max-width:520px"><label style="flex:1">Find a seat by ITS number or name<input id="q" placeholder="ITS no. / name" autocomplete="off" style="width:100%"></label><button id="theme" aria-label="theme">◐</button><button id="logout">Logout</button></div>
 </header>
 <main>
 <div id="qres" class="card hid" style="margin-bottom:12px"></div>
 <div class="cards" id="sum"></div>
 <div class="tabs" id="tabs">
- <button data-t="map" class="act">Seat map</button><button data-t="list">सूची</button><button data-t="ages">आयु वर्ग</button><button data-t="un">बिना seat</button><button data-t="set">Reserve</button><button data-t="data">Data / Sheet</button>
+ <button data-t="map" class="act">Seat map</button><button data-t="list">List</button><button data-t="ages">Age groups</button><button data-t="un">Unseated</button><button data-t="set">Reserve</button><button data-t="data">Data / Sheet</button>
 </div>
 <section id="t-map">
- <div class="bar"><label>मंज़िल<select id="floor"></select></label><label>Seat का आकार<input type="range" id="zoom" min="14" max="40" value="24"></label><button id="rmode">Reserve mode: बंद</button></div>
+ <div class="bar"><label>Floor<select id="floor"></select></label><label>Seat size<input type="range" id="zoom" min="14" max="40" value="24"></label><button id="rmode">Reserve mode: Off</button></div>
  <div class="legend" id="legend"></div>
  <div class="scroll" id="map"></div>
- <div class="card" id="detail">किसी seat पर क्लिक करें।</div>
+ <div class="card" id="detail">Click on a seat.</div>
 </section>
 <section id="t-list" class="hid">
- <div class="bar"><label>Gender<select id="fg"><option value="">सभी</option><option value="M">पुरुष</option><option value="F">महिला</option></select></label><label>पंक्ति<input id="fr" style="width:100px" placeholder="GM1"></label><label>खोज<input id="fs" placeholder="ITS / नाम"></label><span class="m" id="lc"></span></div>
- <div class="tw"><table><thead><tr><th>ITS</th><th>नाम</th><th class="hm">Gender</th><th>आयु</th><th class="hm">वर्ग</th><th>पंक्ति</th><th>Seat</th><th class="hm">Note</th></tr></thead><tbody id="lb"></tbody></table></div>
+ <div class="bar"><label>Gender<select id="fg"><option value="">All</option><option value="M">Male</option><option value="F">Female</option></select></label><label>Row<input id="fr" style="width:100px" placeholder="GM1"></label><label>Search<input id="fs" placeholder="ITS / name"></label><span class="m" id="lc"></span></div>
+ <div class="tw"><table><thead><tr><th>ITS</th><th>Name</th><th class="hm">Gender</th><th>Age</th><th class="hm">Group</th><th>Row</th><th>Seat</th><th class="hm">Note</th></tr></thead><tbody id="lb"></tbody></table></div>
 </section>
 <section id="t-ages" class="hid"><div class="two" id="ag"></div></section>
-<section id="t-un" class="hid"><div class="tw"><table><thead><tr><th>ITS</th><th>नाम</th><th class="hm">Gender</th><th>आयु</th><th>कारण</th></tr></thead><tbody id="ub"></tbody></table></div></section>
-<section id="t-set" class="hid"><div class="card"><h2>अस्थायी Reserve (सिर्फ़ इस device पर)</h2>
- <p class="m">स्थायी block / reserve के लिए Google Sheet के Backend tab में BLOCK लिखें। यहाँ का reserve केवल जाँचने के लिए है।</p>
- <div class="bar"><label>पंक्ति<select id="rr"></select></label><label>से<input type="number" id="r1" min="1" value="1" style="width:80px"></label><label>तक<input type="number" id="r2" min="1" value="1" style="width:80px"></label></div>
- <div class="bar"><button class="p" id="rdo">Reserve</button><button id="rundo">हटाएँ</button><button id="rclr">सभी हटाएँ</button></div><div class="m" id="rinfo"></div></div></section>
+<section id="t-un" class="hid"><div class="tw"><table><thead><tr><th>ITS</th><th>Name</th><th class="hm">Gender</th><th>Age</th><th>Reason</th></tr></thead><tbody id="ub"></tbody></table></div></section>
+<section id="t-set" class="hid"><div class="card"><h2>Temporary reserve (this device only)</h2>
+ <p class="m">For permanent blocks, write BLOCK in the Backend tab of the Google Sheet. Reserve here is only for trying things out.</p>
+ <div class="bar"><label>Row<select id="rr"></select></label><label>From<input type="number" id="r1" min="1" value="1" style="width:80px"></label><label>To<input type="number" id="r2" min="1" value="1" style="width:80px"></label></div>
+ <div class="bar"><button class="p" id="rdo">Reserve</button><button id="rundo">Remove</button><button id="rclr">Clear all</button></div><div class="m" id="rinfo"></div></div></section>
 <section id="t-data" class="hid two">
- <div class="card"><h2>Data स्थिति</h2><div id="status" class="m"></div><div class="bar" style="margin-top:10px"><button class="p" id="reload">Google Sheet से दोबारा लोड</button></div>
-  <label>Google Sheet का link या ID<input id="sid" placeholder="https://docs.google.com/spreadsheets/d/…"></label><div class="bar"><button id="sidsave">Save करके लोड करें</button></div><label>या Excel फ़ाइल (4 sheet) अपलोड करें<input type="file" id="xl" accept=".xlsx,.xls"></label></div>
- <div class="card"><h2>सेटिंग (इस session के लिए)</h2><div class="bar"><label>न्यूनतम आयु<input type="number" id="minAge" min="0" max="99" style="width:100px"></label><label>Chair की दीवार<select id="wall"><option value="both">दोनों सिरे</option><option value="left">बायाँ</option><option value="right">दायाँ</option></select></label></div>
-  <button class="p" id="csv">Allotment CSV डाउनलोड</button><div class="m" style="margin-top:10px">पंक्तियों का क्रम (Backend की PRIORITY / ROWGENDER से)</div><div id="rowsum" class="m"></div><div id="warn"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>Admin password बदलने के लिए नया password लिखें<input id="npw"></label><div class="bar" style="margin-top:8px"><button id="mkh">Hash बनाएँ</button></div><div class="m" id="hout" style="word-break:break-all">बने हुए hash को index.html में ADMIN_PASSWORD_HASH के quotes में चिपकाएँ।</div></div>
+ <div class="card"><h2>Data status</h2><div id="status" class="m"></div><div class="bar" style="margin-top:10px"><button class="p" id="reload">Reload from Google Sheet</button></div>
+  <label>Google Sheet link or ID<input id="sid" placeholder="https://docs.google.com/spreadsheets/d/…"></label><div class="bar"><button id="sidsave">Save and load</button></div><label>Or upload an Excel file (4 sheets)<input type="file" id="xl" accept=".xlsx,.xls"></label></div>
+ <div class="card"><h2>Settings (this session only)</h2><div class="bar"><label>Minimum age<input type="number" id="minAge" min="0" max="99" style="width:100px"></label><label>Chair wall side<select id="wall"><option value="both">Both ends</option><option value="left">Left</option><option value="right">Right</option></select></label></div>
+  <button class="p" id="csv">Download allotment CSV</button><div class="m" style="margin-top:10px">Row order (from Backend PRIORITY / ROWGENDER)</div><div id="rowsum" class="m"></div><div id="warn"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>Type a new password to change the admin password<input id="npw"></label><div class="bar" style="margin-top:8px"><button id="mkh">Create hash</button></div><div class="m" id="hout" style="word-break:break-all">Paste the generated hash inside the quotes of ADMIN_PASSWORD_HASH in index.html.</div></div>
 </section>
 </main>
 </div>
 <script>
-// ====== सिर्फ़ यहाँ बदलें: नीचे SHEET_ID के quotes में अपनी Google Sheet का पूरा link या सिर्फ़ ID चिपकाएँ ======
+// ====== Change only this: paste your Google Sheet link (or just its ID) inside the quotes of SHEET_ID ======
 window.APP_CONFIG = {
   SHEET_ID: "1Z_PpDJw4VaS4pfRQMgIqyoDUQ5cEM9gCLTbMfyrogc8",
   TABS: { main: "Main", ground: "Ground Floor", first: "First Floor", backend: "Backend" },
   AUTO_REFRESH_SECONDS: 60,
-  // Admin password का SHA-256 hash (अभी का password: Masjid@2026). बदलने के लिए Admin → Data / Sheet में नया hash बनाएँ
+  // SHA-256 hash of the admin password (current password: Masjid@2026). To change it, create a new hash in Admin → Data / Sheet
   ADMIN_PASSWORD_HASH: "3a7b743ff3cb6018715d1004f9c6f91a19c2934c55b39109666b26d2a51ac64a"
 };
 </script>
@@ -152,13 +154,13 @@ const DEFC={file:1,its:2,name:3,age:5,gender:6,pos:7,chair:8};
 function parseMain(a){const w=[];let h=-1;const all=new Set(Object.values(ALIAS).flat());
  for(let i=0;i<Math.min(a.length,15);i++)if(a[i].filter(c=>all.has(norm(c))).length>=2){h=i;break}
  const col={};
- if(h<0){const ix=a.findIndex(r=>/^\d{6,}$/.test(String(r[DEFC.its]||'').trim()));if(ix<0)throw new Error('Main sheet में ITS data नहीं मिला (tab का नाम जाँचें)');h=ix-1;w.push('Main: header नहीं मिला; template वाले column क्रम से पढ़ा')}
+ if(h<0){const ix=a.findIndex(r=>/^\d{6,}$/.test(String(r[DEFC.its]||'').trim()));if(ix<0)throw new Error('No ITS data found in the Main sheet (check the tab name)');h=ix-1;w.push('Main: header not found; read using the template column order')}
  else a[h].forEach((c,j)=>{const n=norm(c);for(const k in ALIAS)if(ALIAS[k].includes(n)&&!(k in col))col[k]=j});
  for(const k of['its','name','age','gender'])if(!(k in col))col[k]=DEFC[k];
  if(h<0||!Object.keys(col).some(k=>k==='pos'||k==='chair'||k==='file'))for(const k of['file','pos','chair'])if(!(k in col))col[k]=DEFC[k];
  const seen=new Set(),L=[];
- for(let i=h+1;i<a.length;i++){const r=a[i],its=String(r[col.its]||'').trim();if(!its||!/\d/.test(its))continue;if(seen.has(its)){w.push('ITS दोहराया: '+its);continue}seen.add(its);
-  const age=parseInt(r[col.age]);if(isNaN(age)){w.push('आयु नहीं मिली: '+its);continue}
+ for(let i=h+1;i<a.length;i++){const r=a[i],its=String(r[col.its]||'').trim();if(!its||!/\d/.test(its))continue;if(seen.has(its)){w.push('Duplicate ITS: '+its);continue}seen.add(its);
+  const age=parseInt(r[col.age]);if(isNaN(age)){w.push('Age missing: '+its);continue}
   const g=String(r[col.gender]||'').trim().toLowerCase();
   L.push({i:its,n:String(r[col.name]||'').trim(),a:age,g:(g[0]==='f'||g.startsWith('म'))?'F':'M',f:'file' in col?String(r[col.file]||'').trim():'',s:'pos' in col&&/shaikh/i.test(r[col.pos]||''),c:'chair' in col&&isYes(r[col.chair])})}
  return{L,w}}
@@ -167,9 +169,9 @@ function parseMap(a,fl,name){const rows=[],notes=[],w=[];let minRi=1e9,maxRi=0,m
   const mm=c.match(LABRE);if(mm)lab.push({c:j,t:(mm[1]+mm[2]).toUpperCase(),pre:mm[1].toUpperCase(),k:+mm[2]});else if(/^\d{1,3}(\.0+)?$/.test(c))num.push({c:j,v:parseInt(c)});else notes.push({ri,c:j,t:c})});
   if(!lab.length||!num.length)return;const bl=[];let cur=null;
   for(const x of num){if(cur&&(x.v===cur.last+1||(x.v>cur.last+1&&x.v-cur.last<=3&&x.c-cur.lastc===x.v-cur.last))){for(let v=cur.last+1;v<x.v;v++){cur.seats.push(v);cur.cols.push(cur.lastc+(v-cur.last))}cur.seats.push(x.v);cur.cols.push(x.c);cur.last=x.v;cur.lastc=x.c}else{cur={s:x.c,lastc:x.c,last:x.v,seats:[x.v],cols:[x.c]};bl.push(cur)}}
-  const usedL=new Set(),leftS=new Set(bl.map(b=>b.s-1));for(const b of bl){const L=lab.find(l=>l.c===b.s-1)||lab.find(l=>l.c===b.lastc+1&&!leftS.has(l.c));if(!L){w.push(name+': sheet पंक्ति '+(ri+1)+' में column '+colL(b.s)+' से शुरू होने वाले seat-ब्लॉक के बगल में पंक्ति का नाम (जैसे GM1) नहीं मिला, वह ब्लॉक छोड़ा गया');continue}usedL.add(L);
-   rows.push({id:L.t,pre:L.pre,k:L.k,n:b.seats.length,seats:b.seats,cols:b.cols,fl,ri,lc:L.c,left:L.c<b.s,col:b.s});minRi=Math.min(minRi,ri);maxRi=Math.max(maxRi,ri);maxC=Math.max(maxC,b.lastc,L.c)}lab.forEach(l=>{if(!usedL.has(l))w.push(name+': sheet पंक्ति '+(ri+1)+' में नाम '+l.t+' के बगल में seat नंबर नहीं मिले')})});
- if(!rows.length)throw new Error('"'+name+'" sheet में seat map नहीं मिला (tab का नाम जाँचें)');
+  const usedL=new Set(),leftS=new Set(bl.map(b=>b.s-1));for(const b of bl){const L=lab.find(l=>l.c===b.s-1)||lab.find(l=>l.c===b.lastc+1&&!leftS.has(l.c));if(!L){w.push(name+': sheet row '+(ri+1)+': no row name (e.g. GM1) next to the seat block starting at column '+colL(b.s)+'; block skipped');continue}usedL.add(L);
+   rows.push({id:L.t,pre:L.pre,k:L.k,n:b.seats.length,seats:b.seats,cols:b.cols,fl,ri,lc:L.c,left:L.c<b.s,col:b.s});minRi=Math.min(minRi,ri);maxRi=Math.max(maxRi,ri);maxC=Math.max(maxC,b.lastc,L.c)}lab.forEach(l=>{if(!usedL.has(l))w.push(name+': sheet row '+(ri+1)+': no seat numbers found next to '+l.t)})});
+ if(!rows.length)throw new Error('"'+name+'" sheet: no seat map found (check the tab name)');
  const nt=notes.filter(n=>n.ri>=minRi-2&&n.ri<=maxRi+1&&n.t.length<40);nt.forEach(n=>{minRi=Math.min(minRi,n.ri);maxRi=Math.max(maxRi,n.ri);maxC=Math.max(maxC,n.c)});
  return{name,rows,notes:nt,minRi,maxRi,maxC,w}}
 const BDEF={action:0,key:1,gender:2,row:3,from:4,to:5,agefrom:6,ageto:7,its:8,value:9,note:10};
@@ -177,7 +179,7 @@ function parseBackend(a){const O={cfg:{},block:[],allot:[],quota:[],prio:[],chai
  for(let i=0;i<Math.min(a.length,15);i++)if(a[i].some(c=>norm(c)==='action')){a[i].forEach((c,j)=>{const n=norm(c);if(n in BDEF)col[n]=j});break}
  const ACTS=['CONFIG','BLOCK','ALLOT','AGEQUOTA','PRIORITY','CHAIRSEAT','ROWGENDER'];
  for(let i=0;i<a.length;i++){const r=a[i],g=k=>String(r[col[k]]==null?'':r[col[k]]).trim();const act=g('action').toUpperCase();if(!act||act[0]==='#'||act==='ACTION')continue;
-  if(!ACTS.includes(act)){O.w.push('Backend: अज्ञात Action "'+act+'" (पंक्ति '+(i+1)+')');continue}
+  if(!ACTS.includes(act)){O.w.push('Backend: unknown Action "'+act+'" (row '+(i+1)+')');continue}
   if(act==='CONFIG')O.cfg[norm(g('key'))]=g('value');
   else if(act==='BLOCK')O.block.push({row:nid(g('row')),from:parseInt(g('from')),to:parseInt(g('to'))});
   else if(act==='ALLOT')O.allot.push({its:g('its')||g('value'),row:nid(g('row')),seat:parseInt(g('from'))});
@@ -189,20 +191,20 @@ function parseBackend(a){const O={cfg:{},block:[],allot:[],quota:[],prio:[],chai
 // ---------- setup ----------
 function setup(main,maps,back){W=[...main.w,...(back.w||[])];P=main.L;PM=new Map(P.map(p=>[p.i,p]));
  ROWS=[];FLOORS=[];maps.forEach(m=>{FLOORS.push(m);ROWS.push(...m.rows)});RID={};
- ROWS.forEach((r,ix)=>{if(RID[r.id])W.push('पंक्ति दोहराई: '+r.id);r.ix=ix;RID[r.id]=r});
+ ROWS.forEach((r,ix)=>{if(RID[r.id])W.push('Duplicate row name: '+r.id);r.ix=ix;RID[r.id]=r});
  const mx={};ROWS.forEach(r=>mx[r.pre]=Math.max(mx[r.pre]||0,r.k));ROWS.forEach(r=>r.back=r.k===mx[r.pre]);
  B=back;PRIO=B.prio.length?B.prio.slice().sort((a,b)=>a.ord-b.ord):DEF_PRIO.map(([g,pre],i)=>({g,pre,from:1,to:999,ord:i}));
  RG={};RORD={};PO={};
- PRIO.forEach(e=>{ROWS.filter(r=>r.pre===e.pre&&r.k>=e.from&&r.k<=e.to).forEach(r=>{if(r.id in RG){if(RG[r.id]!==e.g)W.push('पंक्ति '+r.id+' दोनों gender की PRIORITY में है; पहली वाली चलेगी')}else{RG[r.id]=e.g;RORD[r.id]=e.ord}})});
- B.rowg.forEach(e=>{const rs=RID[e.pre]?[RID[e.pre]]:ROWS.filter(r=>r.pre===e.pre&&r.k>=(e.from||1)&&r.k<=(e.to||999));if(!rs.length)W.push('ROWGENDER: पंक्ति नहीं मिली '+e.pre);rs.forEach(r=>{RG[r.id]=e.g;RORD[r.id]=isNaN(e.ord)?99999:e.ord})});
+ PRIO.forEach(e=>{ROWS.filter(r=>r.pre===e.pre&&r.k>=e.from&&r.k<=e.to).forEach(r=>{if(r.id in RG){if(RG[r.id]!==e.g)W.push('Row '+r.id+' appears in PRIORITY for both genders; the first one is used')}else{RG[r.id]=e.g;RORD[r.id]=e.ord}})});
+ B.rowg.forEach(e=>{const rs=RID[e.pre]?[RID[e.pre]]:ROWS.filter(r=>r.pre===e.pre&&r.k>=(e.from||1)&&r.k<=(e.to||999));if(!rs.length)W.push('ROWGENDER: row not found '+e.pre);rs.forEach(r=>{RG[r.id]=e.g;RORD[r.id]=isNaN(e.ord)?99999:e.ord})});
  ['M','F'].forEach(g=>{let n=0;ROWS.filter(r=>RG[r.id]===g).sort((x,y)=>RORD[x.id]-RORD[y.id]||x.ix-y.ix).forEach(r=>{PO[r.id]=n++})});
- {const un=ROWS.filter(r=>!(r.id in RG));if(un.length)W.push('इन पंक्तियों का gender तय नहीं, इनमें seat नहीं बँटेगी: '+un.map(r=>r.id).join(', ')+' (Backend में PRIORITY या ROWGENDER लिखें)')}
+ {const un=ROWS.filter(r=>!(r.id in RG));if(un.length)W.push('These rows have no gender assigned, so no seats will be allotted in them: '+un.map(r=>r.id).join(', ')+' (add PRIORITY or ROWGENDER in Backend)')}
  const c=B.cfg;cfg={minAge:c.minage!==undefined&&!isNaN(parseInt(c.minage))?parseInt(c.minage):10,wall:['left','right','both'].includes((c.wallside||'').toLowerCase())?c.wallside.toLowerCase():'both',
   chairF:c.chairrowsfemale!==undefined?c.chairrowsfemale.split(/[\s,;]+/).filter(Boolean).map(nid):['MSL4','MSL5'],chairM:(c.chairrowsmale||'').split(/[\s,;]+/).filter(Boolean).map(nid)};
- BLOCK=new Set();B.block.forEach(b=>{const R=RID[b.row];if(!R){W.push('BLOCK: पंक्ति नहीं मिली '+b.row);return}R.seats.forEach(s=>{if((isNaN(b.from)||s>=b.from)&&(isNaN(b.to)||s<=b.to))BLOCK.add(R.id+'-'+s)})});
- CSET=new Set();B.chairseat.forEach(c=>{const R=RID[c.row];if(!R){W.push('CHAIRSEAT: पंक्ति नहीं मिली '+c.row);return}R.seats.forEach(x=>{if((isNaN(c.from)||x>=c.from)&&(isNaN(c.to)||x<=c.to))CSET.add(R.id+'-'+x)})});
- QS=new Map();B.quota.forEach(q=>{const R=RID[q.row];if(!R){W.push('AGEQUOTA: पंक्ति नहीं मिली '+q.row);return}R.seats.forEach(s=>{if(s>=q.from&&s<=q.to)QS.set(R.id+'-'+s,q.aMin+'–'+q.aMax)})});
- [...cfg.chairF,...cfg.chairM].forEach(id=>{if(!RID[id])W.push('ChairRows: पंक्ति नहीं मिली '+id)});maps.forEach(m=>W.push(...m.w));$('#minAge').value=cfg.minAge;$('#wall').value=cfg.wall;
+ BLOCK=new Set();B.block.forEach(b=>{const R=RID[b.row];if(!R){W.push('BLOCK: row not found '+b.row);return}R.seats.forEach(s=>{if((isNaN(b.from)||s>=b.from)&&(isNaN(b.to)||s<=b.to))BLOCK.add(R.id+'-'+s)})});
+ CSET=new Set();B.chairseat.forEach(c=>{const R=RID[c.row];if(!R){W.push('CHAIRSEAT: row not found '+c.row);return}R.seats.forEach(x=>{if((isNaN(c.from)||x>=c.from)&&(isNaN(c.to)||x<=c.to))CSET.add(R.id+'-'+x)})});
+ QS=new Map();B.quota.forEach(q=>{const R=RID[q.row];if(!R){W.push('AGEQUOTA: row not found '+q.row);return}R.seats.forEach(s=>{if(s>=q.from&&s<=q.to)QS.set(R.id+'-'+s,q.aMin+'–'+q.aMax)})});
+ [...cfg.chairF,...cfg.chairM].forEach(id=>{if(!RID[id])W.push('ChairRows: row not found '+id)});maps.forEach(m=>W.push(...m.w));$('#minAge').value=cfg.minAge;$('#wall').value=cfg.wall;
  $('#floor').innerHTML=FLOORS.map((f,i)=>`<option value="${i}">${E(f.name)}</option>`).join('');
  $('#rr').innerHTML=ROWS.map(r=>`<option>${r.id}</option>`).join('');
  refresh()}
@@ -221,8 +223,8 @@ function place(R,list,out){const S=R.free,ch=list.filter(isCh),ot=list.filter(p=
  const u=new Set([...wall,...rest]);R.free=S.filter(i=>!u.has(i))}
 let W2=[];
 function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];ST={};W2=[];CSI={n:0,u:0};
- B.allot.forEach(m=>{const p=PM.get(m.its),R=RID[m.row];if(!p||!R){W2.push(!m.its?'ALLOT पंक्ति में ITS खाली है (Row '+m.row+'): ITS column भरें, या Action के आगे # लगाएँ':!p?'ALLOT: ITS '+m.its+' Main sheet में नहीं मिला':'ALLOT: पंक्ति '+m.row+' map में नहीं मिली');return}const i=R.seats.indexOf(m.seat);const k=R.id+'-'+m.seat;
-  if(isNaN(m.seat)){W2.push('ALLOT: From (seat नंबर) खाली है: ITS '+m.its);return}if(i<0||BLOCK.has(k)||man.has(k)||done.has(p.i)){W2.push('ALLOT नहीं हो सका: ITS '+m.its+' → '+k+(i<0?' (यह seat नंबर पंक्ति में नहीं है)':BLOCK.has(k)?' (seat block है)':man.has(k)||done.has(p.i)?' (seat या सदस्य दोबारा आया)':''));return}out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i)});
+ B.allot.forEach(m=>{const p=PM.get(m.its),R=RID[m.row];if(!p||!R){W2.push(!m.its?'ALLOT line has an empty ITS (Row '+m.row+'): fill the ITS column or put # before the Action':!p?'ALLOT: ITS '+m.its+' not found in the Main sheet':'ALLOT: row '+m.row+' not found in the map');return}const i=R.seats.indexOf(m.seat);const k=R.id+'-'+m.seat;
+  if(isNaN(m.seat)){W2.push('ALLOT: From (seat number) is empty: ITS '+m.its);return}if(i<0||BLOCK.has(k)||man.has(k)||done.has(p.i)){W2.push('ALLOT failed: ITS '+m.its+' → '+k+(i<0?' (this seat number is not in the row)':BLOCK.has(k)?' (seat is blocked)':man.has(k)||done.has(p.i)?' (seat or member used twice)':''));return}out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i)});
  for(const g of['M','F']){
   const rows=ROWS.filter(r=>RG[r.id]===g).sort((x,y)=>PO[x.id]-PO[y.id]).map(r=>({id:r.id,n:r.n,back:r.back,free:cOut(r.n).filter(i=>{const k=key(r,i);return!BLOCK.has(k)&&!res.has(k)&&!man.has(k)})}));
   const cap=rows.reduce((t,r)=>t+r.free.length,0),all=P.filter(p=>p.g===g);
@@ -252,7 +254,7 @@ const hue=a=>Math.max(0,200-band(a)/5*9);
 function seatH(R,i,lx,ty){const k=key(R,i),sn=R.seats[i],p=byS.get(k),pos=`left:${lx}px;top:${ty}px`;
  if(BLOCK.has(k))return`<div class="s r" data-k="${k}" style="${pos}" title="${k} · Backend block">B</div>`;
  if(res.has(k))return`<div class="s r" data-k="${k}" style="${pos}" title="${k} · reserved">R</div>`;
- if(!p){const q=QS.get(k);return`<div class="s ${q?'q':CSET.has(k)?'e cs':'e'}" data-k="${k}" style="${pos}" title="${k}${q?' · आयु '+q:''}">${sn}</div>`}
+ if(!p){const q=QS.get(k);return`<div class="s ${q?'q':CSET.has(k)?'e cs':'e'}" data-k="${k}" style="${pos}" title="${k}${q?' · Age '+q:''}">${sn}</div>`}
  const c=isCh(p);return`<div class="s${p.s?' sk':''}${c?' ch':''}" data-k="${k}" style="--h:${hue(p.a)};${pos}" title="${E(k+' · '+p.n+' · '+p.a)}">${c?'C':p.s?'S':sn}</div>`}
 function renderMap(){const F=FLOORS[+$('#floor').value||0];if(!F)return;const sz=+$('#zoom').value||24,u=sz+2,rh=Math.round(sz*1.1)+2,top=ri=>(ri-F.minRi)*rh;let h='';
  F.notes.forEach(n=>{h+=`<span class="nt" style="left:${n.c*u}px;top:${top(n.ri)}px;line-height:${rh}px">${E(n.t)}</span>`});
@@ -260,26 +262,26 @@ function renderMap(){const F=FLOORS[+$('#floor').value||0];if(!F)return;const sz
   h+=`<span class="rl" data-r="${R.id}" style="${L};top:${top(R.ri)}px;line-height:${rh}px">${R.id}</span>`;for(let i=0;i<R.n;i++)h+=seatH(R,i,R.cols[i]*u,top(R.ri))});
  $('#map').innerHTML=`<div class="mapc" style="width:${(F.maxC+3)*u}px;height:${(F.maxRi-F.minRi+2)*rh}px">${h}</div>`;
  const bs=[...new Set(P.filter(p=>byP.has(p.i)).map(p=>band(p.a)))].sort((a,b)=>b-a);
- $('#legend').innerHTML=bs.map(b=>`<span style="--h:${hue(b)}">${b}–${b+4}</span>`).join('')+'<span style="background:none;border:2px solid #d4a017">S Shaikh</span><span style="background:none;box-shadow:inset 0 -4px 0 var(--acc2)">C Chair</span><span style="background:none;border:1px dashed var(--acc)">आयु-आरक्षित</span><span style="background:none;border:1px dashed var(--acc2)">Chair हेतु तय (खाली)</span><span style="background:none;border:1px solid var(--res)">B/R block</span>'}
-function renderSum(){const nm={M:'पुरुष',F:'महिला'};
- $('#sum').innerHTML=['M','F'].map(g=>{const s=ST[g];return`<div class="card"><h2>${nm[g]}</h2><div><span class="big">${s.al}</span> / ${s.el} को seat</div><div class="m">कुल ${s.tot} · उपलब्ध seats ${s.cap} · blocked ${s.res}${s.qe?' · आयु-आरक्षित खाली '+s.qe:''}</div>${s.el>s.cap?`<div class="warn">${s.el-s.cap} को seat नहीं (seats कम)</div>`:''}</div>`}).join('')+`<div class="card"><h2>Shaikh / Chair</h2><div>Shaikh ${P.filter(p=>p.s).length} · Chair ${P.filter(isCh).length}</div><div class="m">Chair हेतु तय seats ${CSI.n}, उनमें chair वाले ${CSI.u}${CSI.n>CSI.u?' (बाक़ी '+(CSI.n-CSI.u)+' दूसरों को दीं)':''}</div><div class="m">${cfg.minAge} वर्ष से कम: ${EX.length}</div></div>`}
+ $('#legend').innerHTML=bs.map(b=>`<span style="--h:${hue(b)}">${b}–${b+4}</span>`).join('')+'<span style="background:none;border:2px solid #d4a017">S Shaikh</span><span style="background:none;box-shadow:inset 0 -4px 0 var(--acc2)">C Chair</span><span style="background:none;border:1px dashed var(--acc)">Age-reserved</span><span style="background:none;border:1px dashed var(--acc2)">Reserved for chair (empty)</span><span style="background:none;border:1px solid var(--res)">B/R block</span>'}
+function renderSum(){const nm={M:'Male',F:'Female'};
+ $('#sum').innerHTML=['M','F'].map(g=>{const s=ST[g];return`<div class="card"><h2>${nm[g]}</h2><div><span class="big">${s.al}</span> / ${s.el} seated</div><div class="m">Total ${s.tot} · seats available ${s.cap} · blocked ${s.res}${s.qe?' · age-reserved empty '+s.qe:''}</div>${s.el>s.cap?`<div class="warn">${s.el-s.cap} will not get a seat (not enough seats)</div>`:''}</div>`}).join('')+`<div class="card"><h2>Shaikh / Chair</h2><div>Shaikh ${P.filter(p=>p.s).length} · Chair ${P.filter(isCh).length}</div><div class="m">Seats reserved for chair ${CSI.n}, filled by chair members ${CSI.u}${CSI.n>CSI.u?' (remaining '+(CSI.n-CSI.u)+' given to others)':''}</div><div class="m">Under ${cfg.minAge} years: ${EX.length}</div></div>`}
 const note=p=>[p.s?'Shaikh':'',isCh(p)?'Chair':''].filter(Boolean).join(', ');
 const sno=v=>v.r.seats[v.s];
 function renderList(){const g=$('#fg').value,r=$('#fr').value.trim().toUpperCase(),q=$('#fs').value.trim().toLowerCase();
  const rows=P.filter(p=>byP.has(p.i)).map(p=>({p,v:byP.get(p.i)})).filter(x=>(!g||x.p.g===g)&&(!r||x.v.r.id===r)&&(!q||x.p.i.includes(q)||x.p.n.toLowerCase().includes(q)))
   .sort((a,b)=>a.p.g.localeCompare(b.p.g)||(PO[a.v.r.id]??999)-(PO[b.v.r.id]??999)||a.v.s-b.v.s);
- $('#lc').textContent=rows.length+' प्रविष्टियाँ';
- $('#lb').innerHTML=rows.map(({p,v})=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'पुरुष':'महिला'}</td><td>${p.a}</td><td class="hm">${bl(p.a)}</td><td>${v.r.id}</td><td>${sno(v)}</td><td class="hm">${E(note(p))}</td></tr>`).join('')}
+ $('#lc').textContent=rows.length+' entries';
+ $('#lb').innerHTML=rows.map(({p,v})=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'Male':'Female'}</td><td>${p.a}</td><td class="hm">${bl(p.a)}</td><td>${v.r.id}</td><td>${sno(v)}</td><td class="hm">${E(note(p))}</td></tr>`).join('')}
 function renderAges(){$('#ag').innerHTML=['M','F'].map(g=>{const m=new Map();
  P.filter(p=>p.g===g&&byP.has(p.i)).forEach(p=>{const b=band(p.a),o0=PO[byP.get(p.i).r.id]??0;let o=m.get(b);if(!o){o={n:0,a:o0,z:o0};m.set(b,o)}o.n++;o.a=Math.min(o.a,o0);o.z=Math.max(o.z,o0)});
  const tr=[...m].sort((a,b)=>b[0]-a[0]).map(([b,o])=>`<tr><td>${b}–${b+4}</td><td>${o.n}</td><td>${E(Object.keys(PO).filter(k=>PO[k]===o.a&&RG[k]===g)[0]||'')}${o.a!==o.z?' → '+E(Object.keys(PO).filter(k=>PO[k]===o.z&&RG[k]===g)[0]||''):''}</td></tr>`).join('');
- return`<div><h2>${g==='M'?'पुरुष':'महिला'}</h2><div class="tw"><table><thead><tr><th>आयु वर्ग</th><th>संख्या</th><th>पंक्तियाँ</th></tr></thead><tbody>${tr}</tbody></table></div></div>`}).join('')}
-function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,'seats पूरी']),...EX.map(p=>[p,cfg.minAge+' वर्ष से कम'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'पुरुष':'महिला'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
+ return`<div><h2>${g==='M'?'Male':'Female'}</h2><div class="tw"><table><thead><tr><th>Age group</th><th>Count</th><th>Rows</th></tr></thead><tbody>${tr}</tbody></table></div></div>`}).join('')}
+function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,'Seats full']),...EX.map(p=>[p,'Under '+cfg.minAge+' years'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'Male':'Female'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
 function rowSum(g){const ids=Object.keys(PO).filter(k=>RG[k]===g).sort((a,b)=>PO[a]-PO[b]);const out=[];let cur=null;ids.forEach(id=>{const R=RID[id];if(cur&&cur.pre===R.pre&&R.k===cur.z+1){cur.z=R.k}else{cur={pre:R.pre,a:R.k,z:R.k};out.push(cur)}});return out.map(c=>c.pre+(c.a===c.z?c.a:c.a+'–'+c.z)).join(' → ')}
-function renderData(){const all=[...W,...W2];$('#rowsum').innerHTML='<b>पुरुष:</b> '+E(rowSum('M')||'—')+'<br><b>महिला:</b> '+E(rowSum('F')||'—');$('#status').textContent=`स्रोत: ${loadedFrom} · ${P.length} सदस्य · ${ROWS.length} पंक्तियाँ · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
- $('#warn').innerHTML=all.length?`<div class="warn" style="margin-top:10px">सूचनाएँ (${all.length})</div><ul class="w">${all.slice(0,40).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
+function renderData(){const all=[...W,...W2];$('#rowsum').innerHTML='<b>Male:</b> '+E(rowSum('M')||'—')+'<br><b>Female:</b> '+E(rowSum('F')||'—');$('#status').textContent=`Source: ${loadedFrom} · ${P.length} members · ${ROWS.length} rows · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
+ $('#warn').innerHTML=all.length?`<div class="warn" style="margin-top:10px">Notices (${all.length})</div><ul class="w">${all.slice(0,40).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
 function refresh(save){if(save){LS.set('res',[...res]);LS.set('chairL',[...chairL])}compute();renderSum();renderMap();renderList();renderAges();renderUn();renderData();
- $('#rinfo').textContent='Reserved: '+res.size;$('#psrc').textContent='';$('#src').textContent=P.length+' सदस्य · '+loadedFrom}
+ $('#rinfo').textContent='Reserved: '+res.size;$('#psrc').textContent='';$('#src').textContent=P.length+' members · '+loadedFrom}
 // ---------- events ----------
 $('#minAge').onchange=e=>{cfg.minAge=Math.max(0,+e.target.value||0);refresh()};$('#wall').onchange=e=>{cfg.wall=e.target.value;refresh()};
 $('#floor').onchange=renderMap;$('#zoom').oninput=e=>{document.documentElement.style.setProperty('--sz',e.target.value+'px');renderMap()};
@@ -288,17 +290,17 @@ const TABS=['map','list','ages','un','set','data'];
 function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('act',x.dataset.t===t));TABS.forEach(x=>$('#t-'+x).classList.toggle('hid',x!==t))}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 ['fg','fr','fs'].forEach(i=>$('#'+i).oninput=renderList);
-let rm=false;$('#rmode').onclick=()=>{rm=!rm;$('#rmode').textContent='Reserve mode: '+(rm?'चालू':'बंद');$('#rmode').classList.toggle('on',rm)};
+let rm=false;$('#rmode').onclick=()=>{rm=!rm;$('#rmode').textContent='Reserve mode: '+(rm?'On':'Off');$('#rmode').classList.toggle('on',rm)};
 $('#map').onclick=e=>{const l=e.target.closest('.rl'),s=e.target.closest('.s');
  if(l&&rm){const R=RID[l.dataset.r],ks=R.seats.map(n=>R.id+'-'+n),all=ks.every(k=>res.has(k));ks.forEach(k=>all?res.delete(k):res.add(k));refresh(1);return}
  if(!s)return;const k=s.dataset.k;if(rm){if(!BLOCK.has(k)){res.has(k)?res.delete(k):res.add(k);refresh(1)}return}
- const p=byS.get(k),d=$('#detail');d.textContent='';if(!p){d.textContent=k+(BLOCK.has(k)?' · Backend block':res.has(k)?' · Reserved':QS.has(k)?' · आयु '+QS.get(k)+' के लिए आरक्षित':CSET.has(k)?' · Chair हेतु तय, खाली':' · खाली');return}
- d.append(Object.assign(document.createElement('div'),{textContent:`${k} · ${p.n} · ITS ${p.i} · आयु ${p.a} (${bl(p.a)}) ${note(p)?'· '+note(p):''}`}))};
+ const p=byS.get(k),d=$('#detail');d.textContent='';if(!p){d.textContent=k+(BLOCK.has(k)?' · Backend block':res.has(k)?' · Reserved':QS.has(k)?' · Reserved for age '+QS.get(k):CSET.has(k)?' · Reserved for chair, empty':' · Empty');return}
+ d.append(Object.assign(document.createElement('div'),{textContent:`${k} · ${p.n} · ITS ${p.i} · Age ${p.a} (${bl(p.a)}) ${note(p)?'· '+note(p):''}`}))};
 function locate(k){const id=k.replace(/-\d+$/,''),R=RID[id];if(!R)return;$('#floor').value=R.fl;tab('map');renderMap();const el=document.querySelector(`.s[data-k="${k}"]`);if(el){el.classList.add('hi');el.scrollIntoView({block:'center',inline:'center'})}}
 $('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase(),b=$('#qres');if(q.length<3){b.classList.add('hid');return}
- const m=P.filter(p=>p.i.includes(q)||p.n.toLowerCase().includes(q)).slice(0,6);b.classList.remove('hid');b.textContent='';if(!m.length){b.textContent='कोई नहीं मिला';return}
- m.forEach(p=>{const v=byP.get(p.i),d=document.createElement('div');d.textContent=`${p.n} · ITS ${p.i} · आयु ${p.a} · `+(v?`पंक्ति ${v.r.id}, seat ${sno(v)} `:`seat नहीं (${p.a<cfg.minAge?cfg.minAge+' वर्ष से कम':'seats पूरी'}) `);
-  if(v){const bt=document.createElement('button');bt.textContent='Map पर दिखाएँ';bt.onclick=()=>locate(key(v.r,v.s));d.append(bt)}b.append(d)})};
+ const m=P.filter(p=>p.i.includes(q)||p.n.toLowerCase().includes(q)).slice(0,6);b.classList.remove('hid');b.textContent='';if(!m.length){b.textContent='No match found';return}
+ m.forEach(p=>{const v=byP.get(p.i),d=document.createElement('div');d.textContent=`${p.n} · ITS ${p.i} · Age ${p.a} · `+(v?`Row ${v.r.id}, seat ${sno(v)} `:`no seat (${p.a<cfg.minAge?'under '+cfg.minAge+' years':'seats full'}) `);
+  if(v){const bt=document.createElement('button');bt.textContent='Show on map';bt.onclick=()=>locate(key(v.r,v.s));d.append(bt)}b.append(d)})};
 const rng=()=>{const R=RID[$('#rr').value];if(!R)return[];const a=+$('#r1').value||1,z=+$('#r2').value||a;return R.seats.filter(s=>s>=a&&s<=z).map(s=>R.id+'-'+s)};
 $('#rr').onchange=()=>{const R=RID[$('#rr').value];$('#r1').value=R.seats[0];$('#r2').value=R.seats[R.n-1]};
 $('#rdo').onclick=()=>{rng().forEach(k=>res.add(k));refresh(1)};$('#rundo').onclick=()=>{rng().forEach(k=>res.delete(k));refresh(1)};$('#rclr').onclick=()=>{res.clear();refresh(1)};
@@ -311,43 +313,69 @@ function jsonpTab(k){return new Promise((res,rej)=>{const cb='__g'+k+Date.now(),
  window[cb]=r=>{done();if(!r||r.status==='error'){rej(new Error((r&&r.errors&&r.errors[0]&&(r.errors[0].detailed_message||r.errors[0].message))||'gviz error'));return}
   const T=r.table,a=[];if(T.cols.some(c=>c.label))a.push(T.cols.map(c=>c.label||''));
   T.rows.forEach(x=>a.push(T.cols.map((c,j)=>{const z=x.c&&x.c[j];return!z||z.v==null?'':String(z.v)})));res(a)};
- sc.onerror=()=>{done();rej(new Error('Sheet public नहीं है या blocked'))};sc.src=gv(k,'out:json;responseHandler:'+cb);document.head.append(sc)})}
-async function csvTab(k){const u=CFG.URLS[k]||gv(k,'out:csv'),r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();if(/^\s*<(!doctype|html)/i.test(t))throw new Error('Sheet public नहीं है (login page मिला)');return parseCSV(t)}
-async function fetchTab(k,opt){const errs=[];for(const [nm,fn] of [['CSV',csvTab],['JSONP',jsonpTab]]){try{const a=await fn(k);LOGS.push('✓ '+CFG.TABS[k]+' ('+nm+', '+a.length+' पंक्तियाँ)');return a}catch(e){errs.push(nm+': '+e.message)}}
- LOGS.push((opt?'– ':'✗ ')+CFG.TABS[k]+' → '+errs.join(' | '));if(opt)return null;throw new Error('"'+CFG.TABS[k]+'" tab नहीं पढ़ सका। Sheet को "Anyone with the link – Viewer" करें, SHEET_ID और tab का नाम जाँचें।')}
+ sc.onerror=()=>{done();rej(new Error('Sheet is not public or is blocked'))};sc.src=gv(k,'out:json;responseHandler:'+cb);document.head.append(sc)})}
+async function csvTab(k){const u=CFG.URLS[k]||gv(k,'out:csv'),r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();if(/^\s*<(!doctype|html)/i.test(t))throw new Error('Sheet is not public (got a login page)');return parseCSV(t)}
+async function fetchTab(k,opt){const errs=[];for(const [nm,fn] of [['CSV',csvTab],['JSONP',jsonpTab]]){try{const a=await fn(k);LOGS.push('✓ '+CFG.TABS[k]+' ('+nm+', '+a.length+' rows)');return a}catch(e){errs.push(nm+': '+e.message)}}
+ LOGS.push((opt?'– ':'✗ ')+CFG.TABS[k]+' → '+errs.join(' | '));if(opt)return null;throw new Error('Could not read tab "'+CFG.TABS[k]+'". Set the Sheet to "Anyone with the link – Viewer" and check SHEET_ID and the tab name.')}
 function loadAll(a,from){loadedFrom=from;const main=parseMain(a.main);const maps=[parseMap(a.ground,0,CFG.TABS.ground),parseMap(a.first,1,CFG.TABS.first)];setup(main,maps,parseBackend(a.backend))}
-async function loadSheet(){if(!CFG.SHEET_ID&&!CFG.URLS.main){$('#src').textContent='Sheet जुड़ी नहीं है';$('#status').textContent='public/config.js में SHEET_ID डालें, या ऊपर Excel अपलोड करें।';tab('data');return}
- LOGS=[];$('#src').textContent='Google Sheet से लोड हो रहा है…';
+async function loadSheet(){if(!CFG.SHEET_ID&&!CFG.URLS.main){$('#src').textContent='No Sheet connected';$('#status').textContent='Put your SHEET_ID in the file, or upload an Excel file here.';tab('data');return}
+ LOGS=[];$('#src').textContent='Loading from Google Sheet…';
  try{const [main,ground,first,backend]=await Promise.all([fetchTab('main'),fetchTab('ground'),fetchTab('first'),fetchTab('backend',1)]);loadAll({main,ground,first,backend},'Google Sheet · '+new Date().toLocaleTimeString())}
- catch(e){$('#src').textContent='लोड नहीं हुआ';$('#psrc').textContent='डेटा लोड नहीं हो सका। कुछ देर बाद पुनः प्रयास करें।';$('#status').textContent=e.message+'  ['+LOGS.join(' ; ')+']';tab('data')}}
+ catch(e){$('#src').textContent='Load failed';$('#psrc').textContent='Could not load data. Please try again after some time.';$('#status').textContent=e.message+'  ['+LOGS.join(' ; ')+']';tab('data')}}
 $('#reload').onclick=loadSheet;$('#sid').value=CFG.SHEET_ID||'';$('#sidsave').onclick=()=>{const v=$('#sid').value.trim().replace(/^.*\/d\/([\w-]+).*$/,'$1');CFG.SHEET_ID=v;try{localStorage.setItem('sid',v)}catch(e){}loadSheet()};
-$('#xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(typeof XLSX==='undefined')throw new Error('Excel reader लोड नहीं हुआ (internet जाँचें)');
+$('#xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(typeof XLSX==='undefined')throw new Error('Excel reader did not load (check internet)');
  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),names=wb.SheetNames;
  const find=(k,alt)=>names.find(n=>norm(n)===norm(CFG.TABS[k]))||names.find(n=>norm(n).includes(alt));
  const get=n=>n?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true}).map(r=>r.map(c=>typeof c==='number'?String(c):String(c==null?'':c).trim())):null;
- loadAll({main:get(find('main','main')||names[0]),ground:get(find('ground','ground')),first:get(find('first','first')),backend:get(find('backend','backend'))},'अपलोड की गई Excel: '+f.name);tab('map')}catch(err){$('#status').textContent='फ़ाइल नहीं पढ़ी जा सकी: '+err.message}};
+ loadAll({main:get(find('main','main')||names[0]),ground:get(find('ground','ground')),first:get(find('first','first')),backend:get(find('backend','backend'))},'Uploaded Excel: '+f.name);tab('map')}catch(err){$('#status').textContent='Could not read the file: '+err.message}};
 $('#csv').onclick=async()=>{const h=['ITS','Name','Gender','Age','AgeGroup','Row','Seat','SeatCode','Shaikh','Chair','Status'],q=v=>'"'+String(v).replace(/"/g,'""')+'"';
  const L=P.slice().sort((a,b)=>{const x=byP.get(a.i),y=byP.get(b.i);return(x?PO[x.r.id]??999:9999)-(y?PO[y.r.id]??999:9999)||(x?x.s:0)-(y?y.s:0)}).map(p=>{const v=byP.get(p.i);
   return[p.i,p.n,p.g==='M'?'Male':'Female',p.a,bl(p.a),v?v.r.id:'',v?sno(v):'',v?key(v.r,v.s):'',p.s?'Yes':'',isCh(p)?'Yes':'',v?'Allotted':(p.a<cfg.minAge?'Below min age':'No seat')].map(q).join(',')});
  const blob=new Blob(['\ufeff'+[h.join(','),...L].join('\n')],{type:'text/csv'});
  try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:'seat_allotment.csv',data:blob});return}}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='seat_allotment.csv';document.body.append(a);a.click();a.remove()};
+// ---------- sticker ----------
+let LOGOIMG=null;
+function logoImg(){return new Promise(res=>{if(LOGOIMG)return res(LOGOIMG);const m=getComputedStyle(document.documentElement).getPropertyValue('--logo').match(/url\(["']?(.*?)["']?\)/);if(!m)return res(null);const im=new Image();im.onload=()=>{LOGOIMG=im;res(im)};im.onerror=()=>res(null);im.src=m[1]})}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function fit(x,t,max,size,weight,fam){do{x.font=weight+' '+size+'px '+fam;size-=2}while(x.measureText(t).width>max&&size>14)}
+async function drawSticker(p,v){const W=900,H=660,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),G='Georgia, "Times New Roman", serif',S='system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#f8e9b3');g.addColorStop(1,'#e6c96f');x.fillStyle=g;rr(x,0,0,W,H,36);x.fill();
+ x.lineWidth=8;x.strokeStyle='#0f6b4e';rr(x,14,14,W-28,H-28,28);x.stroke();x.lineWidth=2;x.strokeStyle='#b8892b';rr(x,30,30,W-60,H-60,20);x.stroke();
+ const lg=await logoImg();x.fillStyle='#0b4a36';x.beginPath();x.arc(W/2,104,68,0,7);x.fill();x.lineWidth=3;x.strokeStyle='#d4af37';x.stroke();if(lg)x.drawImage(lg,W/2-52,52,104,104);
+ x.textAlign='center';x.fillStyle='#0b4a36';fit(x,'Anjuman-E-Mohammedi',760,46,'bold',G);x.fillText('Anjuman-E-Mohammedi',W/2,208);
+ x.fillStyle='#1c2b24';x.font='26px '+S;x.fillText('Burhani Mohalla, Udaipur',W/2,244);
+ x.fillStyle='#7a5a12';x.font='600 22px '+S;x.fillText('Masallah Allocation Sherullah 1448 H',W/2,278);
+ x.strokeStyle='#b8892b';x.lineWidth=2;x.beginPath();x.moveTo(110,300);x.lineTo(W-110,300);x.stroke();
+ x.fillStyle='#1c2b24';fit(x,p.n,760,38,'bold',S);x.fillText(p.n,W/2,350);
+ x.fillStyle='#4a5a52';x.font='26px '+S;x.fillText('ITS '+p.i,W/2,390);
+ const bw=330,bh=150,by=414;[[W/2-bw-15,'ROW',v.r.id],[W/2+15,'SEAT',String(sno(v))]].forEach(([bx,l,val])=>{x.fillStyle='#fffbe8';rr(x,bx,by,bw,bh,22);x.fill();x.lineWidth=4;x.strokeStyle='#0f6b4e';x.stroke();
+  x.fillStyle='#7a5a12';x.font='600 22px '+S;x.fillText(l,bx+bw/2,by+36);x.fillStyle='#0f6b4e';fit(x,val,bw-40,84,'bold',G);x.fillText(val,bx+bw/2,by+118)});
+ x.fillStyle='#1c2b24';x.font='24px '+S;x.fillText((FLOORS[v.r.fl]||{}).name||'',W/2,606);
+ return c}
+async function stickerUI(o,p,v){const c=await drawSticker(p,v);c.className='stk';o.append(c);
+ const bar=document.createElement('div');bar.className='bar';bar.style.margin='0';const b1=document.createElement('button');b1.className='p';b1.textContent='Download sticker';
+ const blob=()=>new Promise(r=>c.toBlob(r,'image/png')),fn='Seat_'+p.i+'.png';
+ b1.onclick=async()=>{const bl_=await blob(),a=document.createElement('a');a.href=URL.createObjectURL(bl_);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};bar.append(b1);
+ try{const f=new File([await blob()],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){const b2=document.createElement('button');b2.textContent='Share / Save to phone';b2.onclick=()=>navigator.share({files:[f],title:'My seat'}).catch(()=>{});bar.append(b2)}}catch(e){}
+ o.append(bar)}
+
 // ---------- public / admin ----------
 const ADMIN_HASH=(window.APP_CONFIG||{}).ADMIN_PASSWORD_HASH||'';
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function mode(adm){$('#pubUI').classList.toggle('hid',adm);$('#adminUI').classList.toggle('hid',!adm);try{sessionStorage.setItem('adm',adm?'1':'')}catch(e){}if(adm){tab('map');renderMap()}}
 $('#admlink').onclick=e=>{e.preventDefault();$('#login').classList.remove('hid');$('#lpw').focus()};
 $('#lcx').onclick=()=>{$('#login').classList.add('hid');$('#lerr').textContent=''};
-$('#lgo').onclick=async()=>{try{if(ADMIN_HASH&&await sha($('#lpw').value)===ADMIN_HASH){$('#lpw').value='';$('#lerr').textContent='';$('#login').classList.add('hid');mode(true)}else $('#lerr').textContent='पासवर्ड ग़लत है'}catch(e){$('#lerr').textContent='Login इस browser में संभव नहीं (https चाहिए)'}};
+$('#lgo').onclick=async()=>{try{if(ADMIN_HASH&&await sha($('#lpw').value)===ADMIN_HASH){$('#lpw').value='';$('#lerr').textContent='';$('#login').classList.add('hid');mode(true)}else $('#lerr').textContent='Wrong password'}catch(e){$('#lerr').textContent='Login is not possible in this browser (https needed)'}};
 $('#lpw').onkeydown=e=>{if(e.key==='Enter')$('#lgo').click()};
 $('#logout').onclick=()=>mode(false);
 $('#mkh').onclick=async()=>{const v=$('#npw').value;if(!v)return;$('#hout').textContent=await sha(v)};
-function pubFind(){const q=$('#pq').value.trim(),o=$('#pres');o.textContent='';const add=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;o.append(d)};
- if(!P.length){add('डेटा अभी लोड नहीं हुआ है। कुछ देर बाद दोबारा प्रयास करें।');return}
- const p=PM.get(q);if(!p){add('यह ITS नंबर सूची में नहीं मिला। कृपया जाँचकर दोबारा डालें।');return}
+async function pubFind(){const q=$('#pq').value.trim(),o=$('#pres');o.textContent='';const add=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;o.append(d)};
+ if(!P.length){add('Data has not loaded yet. Please try again after some time.');return}
+ const p=PM.get(q);if(!p){add('This ITS number was not found in the list. Please check and try again.');return}
  const v=byP.get(p.i);add(p.n);add('ITS '+p.i);
- if(v){add('पंक्ति '+v.r.id+' · Seat '+sno(v),'big2');add((FLOORS[v.r.fl]||{}).name||'')}
- else add(p.a<cfg.minAge?'इस आयु के लिए seat निर्धारित नहीं है।':'आपकी seat अभी निर्धारित नहीं हुई। कृपया व्यवस्थापक से संपर्क करें।','warn')}
+ if(v){add('Row '+v.r.id+' · Seat '+sno(v),'big2');add((FLOORS[v.r.fl]||{}).name||'');await stickerUI(o,p,v)}
+ else add(p.a<cfg.minAge?'No seat is assigned for this age.':'Your seat has not been assigned yet. Please contact the administrator.','warn')}
 $('#pgo').onclick=pubFind;$('#pq').onkeydown=e=>{if(e.key==='Enter')pubFind()};
 try{if(sessionStorage.getItem('adm')==='1')mode(true)}catch(e){}
 if(/[?&]admin\b/.test(location.search)){$('#login').classList.remove('hid')}
