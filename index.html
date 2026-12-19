@@ -87,7 +87,7 @@ ul.w{margin:6px 0 0;padding-left:20px;font-size:13px}
  <div class="card"><h2>Data स्थिति</h2><div id="status" class="m"></div><div class="bar" style="margin-top:10px"><button class="p" id="reload">Google Sheet से दोबारा लोड</button></div>
   <label>Google Sheet का link या ID<input id="sid" placeholder="https://docs.google.com/spreadsheets/d/…"></label><div class="bar"><button id="sidsave">Save करके लोड करें</button></div><label>या Excel फ़ाइल (4 sheet) अपलोड करें<input type="file" id="xl" accept=".xlsx,.xls"></label></div>
  <div class="card"><h2>सेटिंग (इस session के लिए)</h2><div class="bar"><label>न्यूनतम आयु<input type="number" id="minAge" min="0" max="99" style="width:100px"></label><label>Chair की दीवार<select id="wall"><option value="both">दोनों सिरे</option><option value="left">बायाँ</option><option value="right">दायाँ</option></select></label></div>
-  <button class="p" id="csv">Allotment CSV डाउनलोड</button><div id="warn"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>Admin password बदलने के लिए नया password लिखें<input id="npw"></label><div class="bar" style="margin-top:8px"><button id="mkh">Hash बनाएँ</button></div><div class="m" id="hout" style="word-break:break-all">बने हुए hash को index.html में ADMIN_PASSWORD_HASH के quotes में चिपकाएँ।</div></div>
+  <button class="p" id="csv">Allotment CSV डाउनलोड</button><div class="m" style="margin-top:10px">पंक्तियों का क्रम (Backend की PRIORITY / ROWGENDER से)</div><div id="rowsum" class="m"></div><div id="warn"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>Admin password बदलने के लिए नया password लिखें<input id="npw"></label><div class="bar" style="margin-top:8px"><button id="mkh">Hash बनाएँ</button></div><div class="m" id="hout" style="word-break:break-all">बने हुए hash को index.html में ADMIN_PASSWORD_HASH के quotes में चिपकाएँ।</div></div>
 </section>
 </main>
 </div>
@@ -114,11 +114,12 @@ const norm=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const isYes=v=>{v=String(v==null?'':v).trim().toLowerCase();return v!==''&&!['no','n','0','false','-','na','nil'].includes(v)};
 const ALIAS={its:['its','itsid','itsno'],name:['fullname','name'],age:['age'],gender:['gender','sex'],file:['tanzeemfileno','tanzeemfile','fileno'],pos:['position'],chair:['chair','chairrequired']};
 const DEF_PRIO=[['M','GM'],['M','GP'],['M','GMG'],['F','MSL'],['F','MML'],['F','LMS'],['F','LP'],['F','LM']];
-let P=[],PM=new Map(),ROWS=[],RID={},FLOORS=[],B={cfg:{},block:[],allot:[],quota:[],prio:[],chairseat:[]},PRIO=[],PG={},PO={},W=[];
+let P=[],PM=new Map(),ROWS=[],RID={},FLOORS=[],B={cfg:{},block:[],allot:[],quota:[],prio:[],chairseat:[],rowg:[]},PRIO=[],RG={},RORD={},PO={},W=[];
 let res=new Set(LS.get('res',[])),chairL=new Set(LS.get('chairL',[])),cfg={minAge:10,wall:'both',chairF:['MSL4','MSL5'],chairM:[]};
 let CSET=new Set(),CSI={n:0,u:0},BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
 // ---------- parsing ----------
 function parseCSV(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}if(f!==''||r.length){r.push(f);R.push(r)}return R}
+const nid=s=>String(s==null?'':s).toUpperCase().replace(/[\s\-_]/g,'');const LABRE=/^(\p{L}{1,8})[\s\-_]?(\d{1,3})$/u;const colL=j=>{let t='',n=j+1;while(n>0){t=String.fromCharCode(65+(n-1)%26)+t;n=Math.floor((n-1)/26)}return t};
 const DEFC={file:1,its:2,name:3,age:5,gender:6,pos:7,chair:8};
 function parseMain(a){const w=[];let h=-1;const all=new Set(Object.values(ALIAS).flat());
  for(let i=0;i<Math.min(a.length,15);i++)if(a[i].filter(c=>all.has(norm(c))).length>=2){h=i;break}
@@ -133,28 +134,29 @@ function parseMain(a){const w=[];let h=-1;const all=new Set(Object.values(ALIAS)
   const g=String(r[col.gender]||'').trim().toLowerCase();
   L.push({i:its,n:String(r[col.name]||'').trim(),a:age,g:(g[0]==='f'||g.startsWith('म'))?'F':'M',f:'file' in col?String(r[col.file]||'').trim():'',s:'pos' in col&&/shaikh/i.test(r[col.pos]||''),c:'chair' in col&&isYes(r[col.chair])})}
  return{L,w}}
-function parseMap(a,fl,name){const rows=[],notes=[];let minRi=1e9,maxRi=0,maxC=0;
+function parseMap(a,fl,name){const rows=[],notes=[],w=[];let minRi=1e9,maxRi=0,maxC=0;
  a.forEach((r,ri)=>{const lab=[],num=[];r.forEach((c,j)=>{c=String(c==null?'':c).trim();if(!c)return;
-  if(/^[A-Za-z]{1,6}\d{1,3}$/.test(c))lab.push({c:j,t:c.toUpperCase()});else if(/^\d{1,3}(\.0+)?$/.test(c))num.push({c:j,v:parseInt(c)});else notes.push({ri,c:j,t:c})});
+  const mm=c.match(LABRE);if(mm)lab.push({c:j,t:(mm[1]+mm[2]).toUpperCase(),pre:mm[1].toUpperCase(),k:+mm[2]});else if(/^\d{1,3}(\.0+)?$/.test(c))num.push({c:j,v:parseInt(c)});else notes.push({ri,c:j,t:c})});
   if(!lab.length||!num.length)return;const bl=[];let cur=null;
   for(const x of num){if(cur&&(x.v===cur.last+1||(x.v>cur.last+1&&x.v-cur.last<=3&&x.c-cur.lastc===x.v-cur.last))){for(let v=cur.last+1;v<x.v;v++){cur.seats.push(v);cur.cols.push(cur.lastc+(v-cur.last))}cur.seats.push(x.v);cur.cols.push(x.c);cur.last=x.v;cur.lastc=x.c}else{cur={s:x.c,lastc:x.c,last:x.v,seats:[x.v],cols:[x.c]};bl.push(cur)}}
-  for(const b of bl){const L=lab.find(l=>l.c===b.s-1)||lab.find(l=>l.c===b.lastc+1);if(!L)continue;const m=L.t.match(/^([A-Z]+)(\d+)$/);
-   rows.push({id:L.t,pre:m[1],k:+m[2],n:b.seats.length,seats:b.seats,cols:b.cols,fl,ri,lc:L.c,left:L.c<b.s,col:b.s});minRi=Math.min(minRi,ri);maxRi=Math.max(maxRi,ri);maxC=Math.max(maxC,b.lastc,L.c)}});
+  const usedL=new Set(),leftS=new Set(bl.map(b=>b.s-1));for(const b of bl){const L=lab.find(l=>l.c===b.s-1)||lab.find(l=>l.c===b.lastc+1&&!leftS.has(l.c));if(!L){w.push(name+': sheet पंक्ति '+(ri+1)+' में column '+colL(b.s)+' से शुरू होने वाले seat-ब्लॉक के बगल में पंक्ति का नाम (जैसे GM1) नहीं मिला, वह ब्लॉक छोड़ा गया');continue}usedL.add(L);
+   rows.push({id:L.t,pre:L.pre,k:L.k,n:b.seats.length,seats:b.seats,cols:b.cols,fl,ri,lc:L.c,left:L.c<b.s,col:b.s});minRi=Math.min(minRi,ri);maxRi=Math.max(maxRi,ri);maxC=Math.max(maxC,b.lastc,L.c)}lab.forEach(l=>{if(!usedL.has(l))w.push(name+': sheet पंक्ति '+(ri+1)+' में नाम '+l.t+' के बगल में seat नंबर नहीं मिले')})});
  if(!rows.length)throw new Error('"'+name+'" sheet में seat map नहीं मिला (tab का नाम जाँचें)');
  const nt=notes.filter(n=>n.ri>=minRi-2&&n.ri<=maxRi+1&&n.t.length<40);nt.forEach(n=>{minRi=Math.min(minRi,n.ri);maxRi=Math.max(maxRi,n.ri);maxC=Math.max(maxC,n.c)});
- return{name,rows,notes:nt,minRi,maxRi,maxC}}
+ return{name,rows,notes:nt,minRi,maxRi,maxC,w}}
 const BDEF={action:0,key:1,gender:2,row:3,from:4,to:5,agefrom:6,ageto:7,its:8,value:9,note:10};
-function parseBackend(a){const O={cfg:{},block:[],allot:[],quota:[],prio:[],chairseat:[],w:[]};if(!a)return O;const col=Object.assign({},BDEF);
+function parseBackend(a){const O={cfg:{},block:[],allot:[],quota:[],prio:[],chairseat:[],rowg:[],w:[]};if(!a)return O;const col=Object.assign({},BDEF);
  for(let i=0;i<Math.min(a.length,15);i++)if(a[i].some(c=>norm(c)==='action')){a[i].forEach((c,j)=>{const n=norm(c);if(n in BDEF)col[n]=j});break}
- const ACTS=['CONFIG','BLOCK','ALLOT','AGEQUOTA','PRIORITY','CHAIRSEAT'];
+ const ACTS=['CONFIG','BLOCK','ALLOT','AGEQUOTA','PRIORITY','CHAIRSEAT','ROWGENDER'];
  for(let i=0;i<a.length;i++){const r=a[i],g=k=>String(r[col[k]]==null?'':r[col[k]]).trim();const act=g('action').toUpperCase();if(!act||act[0]==='#'||act==='ACTION')continue;
   if(!ACTS.includes(act)){O.w.push('Backend: अज्ञात Action "'+act+'" (पंक्ति '+(i+1)+')');continue}
   if(act==='CONFIG')O.cfg[norm(g('key'))]=g('value');
-  else if(act==='BLOCK')O.block.push({row:g('row').toUpperCase(),from:parseInt(g('from')),to:parseInt(g('to'))});
-  else if(act==='ALLOT')O.allot.push({its:g('its')||g('value'),row:g('row').toUpperCase(),seat:parseInt(g('from'))});
-  else if(act==='CHAIRSEAT')O.chairseat.push({row:g('row').toUpperCase(),from:parseInt(g('from')),to:parseInt(g('to'))});
-  else if(act==='AGEQUOTA'){const f=parseInt(g('agefrom'));O.quota.push({row:g('row').toUpperCase(),from:parseInt(g('from')),to:parseInt(g('to')),aMin:f,aMax:g('ageto')?parseInt(g('ageto')):f+4})}
-  else if(act==='PRIORITY')O.prio.push({g:/^f|^म/i.test(g('gender'))?'F':'M',pre:g('row').toUpperCase(),from:parseInt(g('from'))||1,to:parseInt(g('to'))||999,ord:parseFloat(g('value'))||i})}
+  else if(act==='BLOCK')O.block.push({row:nid(g('row')),from:parseInt(g('from')),to:parseInt(g('to'))});
+  else if(act==='ALLOT')O.allot.push({its:g('its')||g('value'),row:nid(g('row')),seat:parseInt(g('from'))});
+  else if(act==='ROWGENDER')O.rowg.push({pre:nid(g('row')),from:parseInt(g('from')),to:parseInt(g('to')),g:/^f|^म/i.test(g('gender'))?'F':'M',ord:parseFloat(g('value'))});
+  else if(act==='CHAIRSEAT')O.chairseat.push({row:nid(g('row')),from:parseInt(g('from')),to:parseInt(g('to'))});
+  else if(act==='AGEQUOTA'){const f=parseInt(g('agefrom'));O.quota.push({row:nid(g('row')),from:parseInt(g('from')),to:parseInt(g('to')),aMin:f,aMax:g('ageto')?parseInt(g('ageto')):f+4})}
+  else if(act==='PRIORITY')O.prio.push({g:/^f|^म/i.test(g('gender'))?'F':'M',pre:nid(g('row')),from:parseInt(g('from'))||1,to:parseInt(g('to'))||999,ord:parseFloat(g('value'))||i})}
  return O}
 // ---------- setup ----------
 function setup(main,maps,back){W=[...main.w,...(back.w||[])];P=main.L;PM=new Map(P.map(p=>[p.i,p]));
@@ -162,13 +164,17 @@ function setup(main,maps,back){W=[...main.w,...(back.w||[])];P=main.L;PM=new Map
  ROWS.forEach((r,ix)=>{if(RID[r.id])W.push('पंक्ति दोहराई: '+r.id);r.ix=ix;RID[r.id]=r});
  const mx={};ROWS.forEach(r=>mx[r.pre]=Math.max(mx[r.pre]||0,r.k));ROWS.forEach(r=>r.back=r.k===mx[r.pre]);
  B=back;PRIO=B.prio.length?B.prio.slice().sort((a,b)=>a.ord-b.ord):DEF_PRIO.map(([g,pre],i)=>({g,pre,from:1,to:999,ord:i}));
- PG={};PO={};['M','F'].forEach(g=>{let n=0;PRIO.filter(e=>e.g===g).forEach(e=>{PG[e.pre]=g;ROWS.filter(r=>r.pre===e.pre&&r.k>=e.from&&r.k<=e.to).sort((x,y)=>x.k-y.k).forEach(r=>{if(!(r.id in PO))PO[r.id]=n++})})});
+ RG={};RORD={};PO={};
+ PRIO.forEach(e=>{ROWS.filter(r=>r.pre===e.pre&&r.k>=e.from&&r.k<=e.to).forEach(r=>{if(r.id in RG){if(RG[r.id]!==e.g)W.push('पंक्ति '+r.id+' दोनों gender की PRIORITY में है; पहली वाली चलेगी')}else{RG[r.id]=e.g;RORD[r.id]=e.ord}})});
+ B.rowg.forEach(e=>{const rs=RID[e.pre]?[RID[e.pre]]:ROWS.filter(r=>r.pre===e.pre&&r.k>=(e.from||1)&&r.k<=(e.to||999));if(!rs.length)W.push('ROWGENDER: पंक्ति नहीं मिली '+e.pre);rs.forEach(r=>{RG[r.id]=e.g;RORD[r.id]=isNaN(e.ord)?99999:e.ord})});
+ ['M','F'].forEach(g=>{let n=0;ROWS.filter(r=>RG[r.id]===g).sort((x,y)=>RORD[x.id]-RORD[y.id]||x.ix-y.ix).forEach(r=>{PO[r.id]=n++})});
+ {const un=ROWS.filter(r=>!(r.id in RG));if(un.length)W.push('इन पंक्तियों का gender तय नहीं, इनमें seat नहीं बँटेगी: '+un.map(r=>r.id).join(', ')+' (Backend में PRIORITY या ROWGENDER लिखें)')}
  const c=B.cfg;cfg={minAge:c.minage!==undefined&&!isNaN(parseInt(c.minage))?parseInt(c.minage):10,wall:['left','right','both'].includes((c.wallside||'').toLowerCase())?c.wallside.toLowerCase():'both',
-  chairF:c.chairrowsfemale!==undefined?c.chairrowsfemale.split(/[\s,;]+/).filter(Boolean).map(s=>s.toUpperCase()):['MSL4','MSL5'],chairM:(c.chairrowsmale||'').split(/[\s,;]+/).filter(Boolean).map(s=>s.toUpperCase())};
+  chairF:c.chairrowsfemale!==undefined?c.chairrowsfemale.split(/[\s,;]+/).filter(Boolean).map(nid):['MSL4','MSL5'],chairM:(c.chairrowsmale||'').split(/[\s,;]+/).filter(Boolean).map(nid)};
  BLOCK=new Set();B.block.forEach(b=>{const R=RID[b.row];if(!R){W.push('BLOCK: पंक्ति नहीं मिली '+b.row);return}R.seats.forEach(s=>{if((isNaN(b.from)||s>=b.from)&&(isNaN(b.to)||s<=b.to))BLOCK.add(R.id+'-'+s)})});
  CSET=new Set();B.chairseat.forEach(c=>{const R=RID[c.row];if(!R){W.push('CHAIRSEAT: पंक्ति नहीं मिली '+c.row);return}R.seats.forEach(x=>{if((isNaN(c.from)||x>=c.from)&&(isNaN(c.to)||x<=c.to))CSET.add(R.id+'-'+x)})});
  QS=new Map();B.quota.forEach(q=>{const R=RID[q.row];if(!R){W.push('AGEQUOTA: पंक्ति नहीं मिली '+q.row);return}R.seats.forEach(s=>{if(s>=q.from&&s<=q.to)QS.set(R.id+'-'+s,q.aMin+'–'+q.aMax)})});
- $('#minAge').value=cfg.minAge;$('#wall').value=cfg.wall;
+ [...cfg.chairF,...cfg.chairM].forEach(id=>{if(!RID[id])W.push('ChairRows: पंक्ति नहीं मिली '+id)});maps.forEach(m=>W.push(...m.w));$('#minAge').value=cfg.minAge;$('#wall').value=cfg.wall;
  $('#floor').innerHTML=FLOORS.map((f,i)=>`<option value="${i}">${E(f.name)}</option>`).join('');
  $('#rr').innerHTML=ROWS.map(r=>`<option>${r.id}</option>`).join('');
  refresh()}
@@ -190,7 +196,7 @@ function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];
  B.allot.forEach(m=>{const p=PM.get(m.its),R=RID[m.row];if(!p||!R){W2.push(!m.its?'ALLOT पंक्ति में ITS खाली है (Row '+m.row+'): ITS column भरें, या Action के आगे # लगाएँ':!p?'ALLOT: ITS '+m.its+' Main sheet में नहीं मिला':'ALLOT: पंक्ति '+m.row+' map में नहीं मिली');return}const i=R.seats.indexOf(m.seat);const k=R.id+'-'+m.seat;
   if(isNaN(m.seat)){W2.push('ALLOT: From (seat नंबर) खाली है: ITS '+m.its);return}if(i<0||BLOCK.has(k)||man.has(k)||done.has(p.i)){W2.push('ALLOT नहीं हो सका: ITS '+m.its+' → '+k+(i<0?' (यह seat नंबर पंक्ति में नहीं है)':BLOCK.has(k)?' (seat block है)':man.has(k)||done.has(p.i)?' (seat या सदस्य दोबारा आया)':''));return}out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i)});
  for(const g of['M','F']){
-  const rows=ROWS.filter(r=>(r.id in PO)&&PG[r.pre]===g).sort((x,y)=>PO[x.id]-PO[y.id]).map(r=>({id:r.id,n:r.n,back:r.back,free:cOut(r.n).filter(i=>{const k=key(r,i);return!BLOCK.has(k)&&!res.has(k)&&!man.has(k)})}));
+  const rows=ROWS.filter(r=>RG[r.id]===g).sort((x,y)=>PO[x.id]-PO[y.id]).map(r=>({id:r.id,n:r.n,back:r.back,free:cOut(r.n).filter(i=>{const k=key(r,i);return!BLOCK.has(k)&&!res.has(k)&&!man.has(k)})}));
   const cap=rows.reduce((t,r)=>t+r.free.length,0),all=P.filter(p=>p.g===g);
   all.filter(p=>p.a<cfg.minAge&&!done.has(p.i)).forEach(p=>EX.push(p));
   const pool=all.filter(p=>p.a>=cfg.minAge&&!done.has(p.i)).sort(cmp);
@@ -212,7 +218,7 @@ function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];
   ST[g]={tot:all.length,el:pool.length,cap,al:0,qe:qp.reduce((t,x)=>t+x.R.free.length,0)};
  }
  byP=new Map();byS=new Map();out.forEach((v,i)=>{byP.set(i,v);const p=PM.get(i);byS.set(key(v.r,v.s),p);ST[p.g].al++});
- for(const g of['M','F'])ST[g].res=ROWS.filter(r=>PG[r.pre]===g).reduce((t,r)=>t+r.seats.filter(s=>res.has(r.id+'-'+s)||BLOCK.has(r.id+'-'+s)).length,0)}
+ for(const g of['M','F'])ST[g].res=ROWS.filter(r=>RG[r.id]===g).reduce((t,r)=>t+r.seats.filter(s=>res.has(r.id+'-'+s)||BLOCK.has(r.id+'-'+s)).length,0)}
 // ---------- render ----------
 const hue=a=>Math.max(0,200-band(a)/5*9);
 function seatH(R,i,lx,ty){const k=key(R,i),sn=R.seats[i],p=byS.get(k),pos=`left:${lx}px;top:${ty}px`;
@@ -238,11 +244,11 @@ function renderList(){const g=$('#fg').value,r=$('#fr').value.trim().toUpperCase
  $('#lb').innerHTML=rows.map(({p,v})=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'पुरुष':'महिला'}</td><td>${p.a}</td><td class="hm">${bl(p.a)}</td><td>${v.r.id}</td><td>${sno(v)}</td><td class="hm">${E(note(p))}</td></tr>`).join('')}
 function renderAges(){$('#ag').innerHTML=['M','F'].map(g=>{const m=new Map();
  P.filter(p=>p.g===g&&byP.has(p.i)).forEach(p=>{const b=band(p.a),o0=PO[byP.get(p.i).r.id]??0;let o=m.get(b);if(!o){o={n:0,a:o0,z:o0};m.set(b,o)}o.n++;o.a=Math.min(o.a,o0);o.z=Math.max(o.z,o0)});
- const nm=n=>Object.keys(PO).find(k=>PO[k]===n&&PG[RID[k].pre]===g)||'';
- const tr=[...m].sort((a,b)=>b[0]-a[0]).map(([b,o])=>`<tr><td>${b}–${b+4}</td><td>${o.n}</td><td>${E(Object.keys(PO).filter(k=>PO[k]===o.a)[0]||'')}${o.a!==o.z?' → '+E(Object.keys(PO).filter(k=>PO[k]===o.z)[0]||''):''}</td></tr>`).join('');
+ const tr=[...m].sort((a,b)=>b[0]-a[0]).map(([b,o])=>`<tr><td>${b}–${b+4}</td><td>${o.n}</td><td>${E(Object.keys(PO).filter(k=>PO[k]===o.a&&RG[k]===g)[0]||'')}${o.a!==o.z?' → '+E(Object.keys(PO).filter(k=>PO[k]===o.z&&RG[k]===g)[0]||''):''}</td></tr>`).join('');
  return`<div><h2>${g==='M'?'पुरुष':'महिला'}</h2><div class="tw"><table><thead><tr><th>आयु वर्ग</th><th>संख्या</th><th>पंक्तियाँ</th></tr></thead><tbody>${tr}</tbody></table></div></div>`}).join('')}
 function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,'seats पूरी']),...EX.map(p=>[p,cfg.minAge+' वर्ष से कम'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'पुरुष':'महिला'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
-function renderData(){const all=[...W,...W2];$('#status').textContent=`स्रोत: ${loadedFrom} · ${P.length} सदस्य · ${ROWS.length} पंक्तियाँ · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
+function rowSum(g){const ids=Object.keys(PO).filter(k=>RG[k]===g).sort((a,b)=>PO[a]-PO[b]);const out=[];let cur=null;ids.forEach(id=>{const R=RID[id];if(cur&&cur.pre===R.pre&&R.k===cur.z+1){cur.z=R.k}else{cur={pre:R.pre,a:R.k,z:R.k};out.push(cur)}});return out.map(c=>c.pre+(c.a===c.z?c.a:c.a+'–'+c.z)).join(' → ')}
+function renderData(){const all=[...W,...W2];$('#rowsum').innerHTML='<b>पुरुष:</b> '+E(rowSum('M')||'—')+'<br><b>महिला:</b> '+E(rowSum('F')||'—');$('#status').textContent=`स्रोत: ${loadedFrom} · ${P.length} सदस्य · ${ROWS.length} पंक्तियाँ · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
  $('#warn').innerHTML=all.length?`<div class="warn" style="margin-top:10px">सूचनाएँ (${all.length})</div><ul class="w">${all.slice(0,40).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
 function refresh(save){if(save){LS.set('res',[...res]);LS.set('chairL',[...chairL])}compute();renderSum();renderMap();renderList();renderAges();renderUn();renderData();
  $('#rinfo').textContent='Reserved: '+res.size;$('#psrc').textContent='';$('#src').textContent=P.length+' सदस्य · '+loadedFrom}
