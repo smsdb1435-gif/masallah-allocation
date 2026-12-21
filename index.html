@@ -104,6 +104,17 @@ body::before{background:var(--img) center top/cover no-repeat #000}
 /* panels more transparent so the photo stays visible */
 main,.pw,header{background:linear-gradient(160deg,rgba(248,233,179,.74),rgba(230,201,111,.74));box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .card{background:rgba(251,241,203,.96)}
+
+/* laptop / landscape: show the building, not just the sky */
+@media (min-aspect-ratio:1/1){body::before{background-position:center 32%}}
+/* smaller ITS entry window */
+.pw{max-width:420px;padding:16px 16px 12px}
+.pw .card{padding:10px 12px}
+.pw input{font-size:17px!important;min-height:36px;padding:6px 10px}
+.pw button{min-height:36px;font-size:15px}
+.pw label{font-size:12px}
+#pres{font-size:15px}
+#pres .big2{font-size:28px}
 </style>
 </head>
 <body>
