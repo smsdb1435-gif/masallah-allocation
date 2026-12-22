@@ -115,6 +115,11 @@ main,.pw,header{background:linear-gradient(160deg,rgba(248,233,179,.74),rgba(230
 .pw label{font-size:12px}
 #pres{font-size:15px}
 #pres .big2{font-size:28px}
+
+.spin{display:flex;justify-content:center;padding:22px 0 14px}
+.dm{transform-origin:32px 32px;animation:dmspin 1.1s linear infinite}
+@keyframes dmspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.dm{animation-duration:3s}}
 </style>
 </head>
 <body>
@@ -169,7 +174,6 @@ window.APP_CONFIG = {
   ADMIN_PASSWORD_HASH: "3a7b743ff3cb6018715d1004f9c6f91a19c2934c55b39109666b26d2a51ac64a"
 };
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const CFG=Object.assign({SHEET_ID:'',AUTO_REFRESH_SECONDS:0,URLS:{}},window.APP_CONFIG||{});
 {const m=(location.search.match(/[?&]sheet=([^&]+)/)||[])[1]||(()=>{try{return localStorage.getItem('sid')}catch(e){return ''}})();if(!CFG.SHEET_ID&&m)CFG.SHEET_ID=decodeURIComponent(m).replace(/^.*\/d\/([\w-]+).*$/,'$1')}
@@ -342,6 +346,7 @@ $('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase(),b=$('#qres');if(
 const rng=()=>{const R=RID[$('#rr').value];if(!R)return[];const a=+$('#r1').value||1,z=+$('#r2').value||a;return R.seats.filter(s=>s>=a&&s<=z).map(s=>R.id+'-'+s)};
 $('#rr').onchange=()=>{const R=RID[$('#rr').value];$('#r1').value=R.seats[0];$('#r2').value=R.seats[R.n-1]};
 $('#rdo').onclick=()=>{rng().forEach(k=>res.add(k));refresh(1)};$('#rundo').onclick=()=>{rng().forEach(k=>res.delete(k));refresh(1)};$('#rclr').onclick=()=>{res.clear();refresh(1)};
+function loadXLSX(){return new Promise((res,rej)=>{if(window.XLSX)return res();const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=res;t.onerror=()=>rej(new Error('Excel reader did not load (check internet)'));document.head.append(t)})}
 // ---------- loading ----------
 function sheetUrl(k){return CFG.URLS[k]||`https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(CFG.TABS[k])}`}
 let LOGS=[];
@@ -361,7 +366,7 @@ async function loadSheet(){if(!CFG.SHEET_ID&&!CFG.URLS.main){$('#src').textConte
  try{const [main,ground,first,backend]=await Promise.all([fetchTab('main'),fetchTab('ground'),fetchTab('first'),fetchTab('backend',1)]);loadAll({main,ground,first,backend},'Google Sheet · '+new Date().toLocaleTimeString())}
  catch(e){$('#src').textContent='Load failed';$('#psrc').textContent='Could not load data. Please try again after some time.';$('#status').textContent=e.message+'  ['+LOGS.join(' ; ')+']';tab('data')}}
 $('#reload').onclick=loadSheet;$('#sid').value=CFG.SHEET_ID||'';$('#sidsave').onclick=()=>{const v=$('#sid').value.trim().replace(/^.*\/d\/([\w-]+).*$/,'$1');CFG.SHEET_ID=v;try{localStorage.setItem('sid',v)}catch(e){}loadSheet()};
-$('#xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(typeof XLSX==='undefined')throw new Error('Excel reader did not load (check internet)');
+$('#xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await loadXLSX();
  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),names=wb.SheetNames;
  const find=(k,alt)=>names.find(n=>norm(n)===norm(CFG.TABS[k]))||names.find(n=>norm(n).includes(alt));
  const get=n=>n?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true}).map(r=>r.map(c=>typeof c==='number'?String(c):String(c==null?'':c).trim())):null;
@@ -412,7 +417,7 @@ $('#lpw').onkeydown=e=>{if(e.key==='Enter')$('#lgo').click()};
 $('#logout').onclick=()=>mode(false);
 $('#mkh').onclick=async()=>{const v=$('#npw').value;if(!v)return;$('#hout').textContent=await sha(v)};
 function noteBox(o){const d=document.createElement('div');d.className='note2';NOTE.forEach(t=>{const q=document.createElement('div');q.textContent=t;d.append(q)});o.append(d)}
-async function pubFind(){const q=$('#pq').value.trim(),o=$('#pres');o.textContent='';const add=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;o.append(d)};
+async function pubFindInner(q,o){o.textContent='';const add=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;o.append(d)};
  const NF='This ITS number was not found in the list. Please check and try again.',NS='Your seat has not been assigned yet. Please contact the administrator.';
  if(FROZEN){const e=FROZEN.m.get(q);if(!e){add(NF);return}
   add(e[1]);add('ITS '+e[0]);
@@ -423,8 +428,16 @@ async function pubFind(){const q=$('#pq').value.trim(),o=$('#pres');o.textConten
  const v=byP.get(p.i);add(p.n);add('ITS '+p.i);
  if(v){add('Row '+v.r.id+' · Seat '+sno(v),'big2');add((FLOORS[v.r.fl]||{}).name||'');noteBox(o);await stickerUI(o,p.n,p.i,v.r.id,sno(v),(FLOORS[v.r.fl]||{}).name||'')}
  else add(p.a<cfg.minAge?'No seat is assigned for this age.':NS,'warn')}
+let PBUSY=false;
+const DAMARU='<svg viewBox="0 0 64 64" width="76" height="76" aria-hidden="true"><g class="dm"><path d="M32 32Q9 26 5 44" fill="none" stroke="#0f6b4e" stroke-width="2.5" stroke-linecap="round"/><circle cx="5" cy="46" r="4.5" fill="#d4af37" stroke="#0f6b4e" stroke-width="2"/><path d="M32 32Q55 26 59 44" fill="none" stroke="#0f6b4e" stroke-width="2.5" stroke-linecap="round"/><circle cx="59" cy="46" r="4.5" fill="#d4af37" stroke="#0f6b4e" stroke-width="2"/><path d="M17 9h30L35 32l12 23H17l12-23z" fill="#d4af37" stroke="#0f6b4e" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="3.2" fill="#0f6b4e"/></g></svg>';
+async function pubFind(){if(PBUSY)return;const q=$('#pq').value.trim(),o=$('#pres');
+ if(!q){o.textContent='Please enter your ITS number.';return}
+ PBUSY=true;$('#pgo').disabled=true;$('#pq').disabled=true;o.textContent='';
+ const sp=document.createElement('div');sp.className='spin';sp.setAttribute('role','status');sp.setAttribute('aria-label','Please wait');sp.innerHTML=DAMARU;o.append(sp);
+ try{await new Promise(r=>setTimeout(r,5000+Math.random()*2000));await pubFindInner(q,o)}
+ finally{PBUSY=false;$('#pgo').disabled=false;$('#pq').disabled=false}}
 // ---------- freeze ----------
-async function loadFrozen(){try{const r=await fetch('seats.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();if(!j||!Array.isArray(j.d))return null;FROZEN={t:j.t,n:j.d.length,m:new Map(j.d.map(a=>[String(a[0]),a]))};return FROZEN}catch(e){return null}}
+async function loadFrozen(){try{const r=await fetch('seats.json',{cache:'no-cache'});if(!r.ok)return null;const j=await r.json();if(!j||!Array.isArray(j.d))return null;FROZEN={t:j.t,n:j.d.length,m:new Map(j.d.map(a=>[String(a[0]),a]))};return FROZEN}catch(e){return null}}
 function freeze(){if(!P.length||!byP.size){alert('Nothing to freeze yet. Load the Google Sheet first.');return}
  const d=P.map(p=>{const v=byP.get(p.i);return[p.i,p.n,v?v.r.id:'',v?sno(v):'',v?(FLOORS[v.r.fl]||{}).name||'':'',v?0:(p.a<cfg.minAge?1:2)]});
  const blob=new Blob([JSON.stringify({v:1,t:new Date().toISOString(),d})],{type:'application/json'}),a=document.createElement('a');
