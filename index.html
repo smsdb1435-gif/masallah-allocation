@@ -155,7 +155,7 @@ main,.pw,header{background:linear-gradient(160deg,rgba(248,233,179,.74),rgba(230
  <div class="card"><h2>Data status</h2><div id="status" class="m"></div><div class="bar" style="margin-top:10px"><button class="p" id="reload">Reload from Google Sheet</button></div>
   <label>Google Sheet link or ID<input id="sid" placeholder="https://docs.google.com/spreadsheets/d/…"></label><div class="bar"><button id="sidsave">Save and load</button></div><label>Or upload an Excel file (4 sheets)<input type="file" id="xl" accept=".xlsx,.xls"></label></div>
  <div class="card"><h2>Settings (this session only)</h2><div class="bar"><label>Minimum age<input type="number" id="minAge" min="0" max="99" style="width:100px"></label><label>Chair wall side<select id="wall"><option value="both">Both ends</option><option value="left">Left</option><option value="right">Right</option></select></label></div>
-  <button class="p" id="csv">Download allotment CSV</button><div class="m" style="margin-top:10px">Row order (from Backend PRIORITY / ROWGENDER)</div><div id="rowsum" class="m"></div><div id="warn"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>Type a new password to change the admin password<input id="npw"></label><div class="bar" style="margin-top:8px"><button id="mkh">Create hash</button></div><div class="m" id="hout" style="word-break:break-all">Paste the generated hash inside the quotes of ADMIN_PASSWORD_HASH in index.html.</div></div>
+  <button class="p" id="csv">Download allotment CSV</button><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h2>Freeze for members</h2><div class="m">When the allotment is final, download seats.json and upload it to GitHub next to index.html. Members will then see seats from that file and Google Sheet will no longer be used for them.</div><div class="bar" style="margin-top:8px"><button class="p" id="freeze">Freeze: download seats.json</button></div><div class="m" id="frz"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="m" style="margin-top:10px">Row order (from Backend PRIORITY / ROWGENDER)</div><div id="rowsum" class="m"></div><div id="warn"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>Type a new password to change the admin password<input id="npw"></label><div class="bar" style="margin-top:8px"><button id="mkh">Create hash</button></div><div class="m" id="hout" style="word-break:break-all">Paste the generated hash inside the quotes of ADMIN_PASSWORD_HASH in index.html.</div></div>
 </section>
 </main>
 </div>
@@ -184,7 +184,7 @@ const ALIAS={its:['its','itsid','itsno'],name:['fullname','name'],age:['age'],ge
 const DEF_PRIO=[['M','GM'],['M','GP'],['M','GMG'],['F','MSL'],['F','MML'],['F','LMS'],['F','LP'],['F','LM']];
 let P=[],PM=new Map(),ROWS=[],RID={},FLOORS=[],B={cfg:{},block:[],allot:[],quota:[],prio:[],chairseat:[],rowg:[]},PRIO=[],RG={},RORD={},PO={},W=[];
 let res=new Set(LS.get('res',[])),chairL=new Set(LS.get('chairL',[])),cfg={minAge:10,wall:'both',chairF:['MSL4','MSL5'],chairM:[]};
-let CSET=new Set(),CSI={n:0,u:0},BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
+let FROZEN=null,PUBFROZEN=false,CSET=new Set(),CSI={n:0,u:0},BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
 // ---------- parsing ----------
 function parseCSV(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}if(f!==''||r.length){r.push(f);R.push(r)}return R}
 const nid=s=>String(s==null?'':s).toUpperCase().replace(/[\s\-_]/g,'');const LABRE=/^(\p{L}{1,8})[\s\-_]?(\d{1,3})$/u;const colL=j=>{let t='',n=j+1;while(n>0){t=String.fromCharCode(65+(n-1)%26)+t;n=Math.floor((n-1)/26)}return t};
@@ -316,7 +316,7 @@ function renderAges(){$('#ag').innerHTML=['M','F'].map(g=>{const m=new Map();
  return`<div><h2>${g==='M'?'Male':'Female'}</h2><div class="tw"><table><thead><tr><th>Age group</th><th>Count</th><th>Rows</th></tr></thead><tbody>${tr}</tbody></table></div></div>`}).join('')}
 function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,'Seats full']),...EX.map(p=>[p,'Under '+cfg.minAge+' years'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'Male':'Female'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
 function rowSum(g){const ids=Object.keys(PO).filter(k=>RG[k]===g).sort((a,b)=>PO[a]-PO[b]);const out=[];let cur=null;ids.forEach(id=>{const R=RID[id];if(cur&&cur.pre===R.pre&&R.k===cur.z+1){cur.z=R.k}else{cur={pre:R.pre,a:R.k,z:R.k};out.push(cur)}});return out.map(c=>c.pre+(c.a===c.z?c.a:c.a+'–'+c.z)).join(' → ')}
-function renderData(){const all=[...W,...W2];$('#rowsum').innerHTML='<b>Male:</b> '+E(rowSum('M')||'—')+'<br><b>Female:</b> '+E(rowSum('F')||'—');$('#status').textContent=`Source: ${loadedFrom} · ${P.length} members · ${ROWS.length} rows · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
+function renderData(){frzNote();const all=[...W,...W2];$('#rowsum').innerHTML='<b>Male:</b> '+E(rowSum('M')||'—')+'<br><b>Female:</b> '+E(rowSum('F')||'—');$('#status').textContent=`Source: ${loadedFrom} · ${P.length} members · ${ROWS.length} rows · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
  $('#warn').innerHTML=all.length?`<div class="warn" style="margin-top:10px">Notices (${all.length})</div><ul class="w">${all.slice(0,40).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
 function refresh(save){if(save){LS.set('res',[...res]);LS.set('chairL',[...chairL])}compute();renderSum();renderMap();renderList();renderAges();renderUn();renderData();
  $('#rinfo').textContent='Reserved: '+res.size;$('#psrc').textContent='';$('#src').textContent=P.length+' members · '+loadedFrom}
@@ -378,7 +378,7 @@ let LOGOIMG=null;
 function logoImg(){return new Promise(res=>{if(LOGOIMG)return res(LOGOIMG);const m=getComputedStyle(document.documentElement).getPropertyValue('--logo').match(/url\(["']?(.*?)["']?\)/);if(!m)return res(null);const im=new Image();im.onload=()=>{LOGOIMG=im;res(im)};im.onerror=()=>res(null);im.src=m[1]})}
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function fit(x,t,max,size,weight,fam){do{x.font=weight+' '+size+'px '+fam;size-=2}while(x.measureText(t).width>max&&size>14)}
-async function drawSticker(p,v){const W=900,H=760,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),G='Georgia, "Times New Roman", serif',S='system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+async function drawSticker(name,its,row,seat,floor){const W=900,H=760,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),G='Georgia, "Times New Roman", serif',S='system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#f8e9b3');g.addColorStop(1,'#e6c96f');x.fillStyle=g;rr(x,0,0,W,H,36);x.fill();
  x.lineWidth=8;x.strokeStyle='#0f6b4e';rr(x,14,14,W-28,H-28,28);x.stroke();x.lineWidth=2;x.strokeStyle='#b8892b';rr(x,30,30,W-60,H-60,20);x.stroke();
  const lg=await logoImg();x.fillStyle='#0b4a36';x.beginPath();x.arc(W/2,104,68,0,7);x.fill();x.lineWidth=3;x.strokeStyle='#d4af37';x.stroke();if(lg)x.drawImage(lg,W/2-52,52,104,104);
@@ -386,17 +386,17 @@ async function drawSticker(p,v){const W=900,H=760,c=document.createElement('canv
  x.fillStyle='#1c2b24';x.font='26px '+S;x.fillText('Burhani Mohalla, Udaipur',W/2,244);
  x.fillStyle='#7a5a12';x.font='600 22px '+S;x.fillText('Masallah Allocation Sherullah 1448 H',W/2,278);
  x.strokeStyle='#b8892b';x.lineWidth=2;x.beginPath();x.moveTo(110,300);x.lineTo(W-110,300);x.stroke();
- x.fillStyle='#1c2b24';fit(x,p.n,760,38,'bold',S);x.fillText(p.n,W/2,350);
- x.fillStyle='#4a5a52';x.font='26px '+S;x.fillText('ITS '+p.i,W/2,390);
- const bw=330,bh=150,by=414;[[W/2-bw-15,'ROW',v.r.id],[W/2+15,'SEAT',String(sno(v))]].forEach(([bx,l,val])=>{x.fillStyle='#fffbe8';rr(x,bx,by,bw,bh,22);x.fill();x.lineWidth=4;x.strokeStyle='#0f6b4e';x.stroke();
+ x.fillStyle='#1c2b24';fit(x,name,760,38,'bold',S);x.fillText(name,W/2,350);
+ x.fillStyle='#4a5a52';x.font='26px '+S;x.fillText('ITS '+its,W/2,390);
+ const bw=330,bh=150,by=414;[[W/2-bw-15,'ROW',String(row)],[W/2+15,'SEAT',String(seat)]].forEach(([bx,l,val])=>{x.fillStyle='#fffbe8';rr(x,bx,by,bw,bh,22);x.fill();x.lineWidth=4;x.strokeStyle='#0f6b4e';x.stroke();
   x.fillStyle='#7a5a12';x.font='600 22px '+S;x.fillText(l,bx+bw/2,by+36);x.fillStyle='#0f6b4e';fit(x,val,bw-40,84,'bold',G);x.fillText(val,bx+bw/2,by+118)});
- x.fillStyle='#1c2b24';x.font='24px '+S;x.fillText((FLOORS[v.r.fl]||{}).name||'',W/2,606);
+ x.fillStyle='#1c2b24';x.font='24px '+S;x.fillText(floor||'',W/2,606);
  x.strokeStyle='#b8892b';x.lineWidth=2;x.beginPath();x.moveTo(110,630);x.lineTo(W-110,630);x.stroke();x.fillStyle='#7a5a12';
  NOTE.forEach((t,i)=>{fit(x,t,780,22,'italic 600',S);x.fillText(t,W/2,668+i*34)});
  return c}
-async function stickerUI(o,p,v){const c=await drawSticker(p,v);c.className='stk';o.append(c);
+async function stickerUI(o,name,its,row,seat,floor){const c=await drawSticker(name,its,row,seat,floor);c.className='stk';o.append(c);
  const bar=document.createElement('div');bar.className='bar';bar.style.margin='0';const b1=document.createElement('button');b1.className='p';b1.textContent='Download sticker';
- const blob=()=>new Promise(r=>c.toBlob(r,'image/png')),fn='Seat_'+p.i+'.png';
+ const blob=()=>new Promise(r=>c.toBlob(r,'image/png')),fn='Seat_'+its+'.png';
  b1.onclick=async()=>{const bl_=await blob(),a=document.createElement('a');a.href=URL.createObjectURL(bl_);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};bar.append(b1);
  try{const f=new File([await blob()],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){const b2=document.createElement('button');b2.textContent='Share / Save to phone';b2.onclick=()=>navigator.share({files:[f],title:'My seat'}).catch(()=>{});bar.append(b2)}}catch(e){}
  o.append(bar)}
@@ -404,25 +404,44 @@ async function stickerUI(o,p,v){const c=await drawSticker(p,v);c.className='stk'
 // ---------- public / admin ----------
 const ADMIN_HASH=(window.APP_CONFIG||{}).ADMIN_PASSWORD_HASH||'';
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function mode(adm){$('#pubUI').classList.toggle('hid',adm);$('#adminUI').classList.toggle('hid',!adm);try{sessionStorage.setItem('adm',adm?'1':'')}catch(e){}if(adm){tab('map');renderMap()}}
+function mode(adm){$('#pubUI').classList.toggle('hid',adm);$('#adminUI').classList.toggle('hid',!adm);try{sessionStorage.setItem('adm',adm?'1':'')}catch(e){}if(adm){tab('map');renderMap();if(PUBFROZEN||!P.length){PUBFROZEN=false;loadSheet();loadFrozen().then(()=>renderData())}}}
 $('#admlink').onclick=e=>{e.preventDefault();$('#login').classList.remove('hid');$('#lpw').focus()};
 $('#lcx').onclick=()=>{$('#login').classList.add('hid');$('#lerr').textContent=''};
 $('#lgo').onclick=async()=>{try{if(ADMIN_HASH&&await sha($('#lpw').value)===ADMIN_HASH){$('#lpw').value='';$('#lerr').textContent='';$('#login').classList.add('hid');mode(true)}else $('#lerr').textContent='Wrong password'}catch(e){$('#lerr').textContent='Login is not possible in this browser (https needed)'}};
 $('#lpw').onkeydown=e=>{if(e.key==='Enter')$('#lgo').click()};
 $('#logout').onclick=()=>mode(false);
 $('#mkh').onclick=async()=>{const v=$('#npw').value;if(!v)return;$('#hout').textContent=await sha(v)};
+function noteBox(o){const d=document.createElement('div');d.className='note2';NOTE.forEach(t=>{const q=document.createElement('div');q.textContent=t;d.append(q)});o.append(d)}
 async function pubFind(){const q=$('#pq').value.trim(),o=$('#pres');o.textContent='';const add=(t,c)=>{const d=document.createElement('div');d.textContent=t;if(c)d.className=c;o.append(d)};
+ const NF='This ITS number was not found in the list. Please check and try again.',NS='Your seat has not been assigned yet. Please contact the administrator.';
+ if(FROZEN){const e=FROZEN.m.get(q);if(!e){add(NF);return}
+  add(e[1]);add('ITS '+e[0]);
+  if(e[5]===0){add('Row '+e[2]+' · Seat '+e[3],'big2');add(e[4]);noteBox(o);await stickerUI(o,e[1],e[0],e[2],e[3],e[4])}
+  else add(e[5]===1?'No seat is assigned for this age.':NS,'warn');return}
  if(!P.length){add('Data has not loaded yet. Please try again after some time.');return}
- const p=PM.get(q);if(!p){add('This ITS number was not found in the list. Please check and try again.');return}
+ const p=PM.get(q);if(!p){add(NF);return}
  const v=byP.get(p.i);add(p.n);add('ITS '+p.i);
- if(v){add('Row '+v.r.id+' · Seat '+sno(v),'big2');add((FLOORS[v.r.fl]||{}).name||'');{const d=document.createElement('div');d.className='note2';NOTE.forEach(t=>{const q=document.createElement('div');q.textContent=t;d.append(q)});o.append(d)}await stickerUI(o,p,v)}
- else add(p.a<cfg.minAge?'No seat is assigned for this age.':'Your seat has not been assigned yet. Please contact the administrator.','warn')}
+ if(v){add('Row '+v.r.id+' · Seat '+sno(v),'big2');add((FLOORS[v.r.fl]||{}).name||'');noteBox(o);await stickerUI(o,p.n,p.i,v.r.id,sno(v),(FLOORS[v.r.fl]||{}).name||'')}
+ else add(p.a<cfg.minAge?'No seat is assigned for this age.':NS,'warn')}
+// ---------- freeze ----------
+async function loadFrozen(){try{const r=await fetch('seats.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return null;const j=await r.json();if(!j||!Array.isArray(j.d))return null;FROZEN={t:j.t,n:j.d.length,m:new Map(j.d.map(a=>[String(a[0]),a]))};return FROZEN}catch(e){return null}}
+function freeze(){if(!P.length||!byP.size){alert('Nothing to freeze yet. Load the Google Sheet first.');return}
+ const d=P.map(p=>{const v=byP.get(p.i);return[p.i,p.n,v?v.r.id:'',v?sno(v):'',v?(FLOORS[v.r.fl]||{}).name||'':'',v?0:(p.a<cfg.minAge?1:2)]});
+ const blob=new Blob([JSON.stringify({v:1,t:new Date().toISOString(),d})],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='seats.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ $('#frz').textContent='seats.json downloaded ('+d.length+' members). Upload it to GitHub (same place as index.html) to publish.'}
+function frzNote(){const el=$('#frz');if(!el||el.dataset.keep)return;
+ if(!FROZEN){el.textContent='No seats.json found on the site: members currently see live Google Sheet data.';return}
+ let ch=0,nw=0;P.forEach(p=>{const e=FROZEN.m.get(p.i);if(!e){nw++;return}const v=byP.get(p.i),cur=v?v.r.id+'-'+sno(v):'',old=e[5]===0?e[2]+'-'+e[3]:'';if(cur!==old)ch++});
+ el.textContent='Frozen file on the site: made '+new Date(FROZEN.t).toLocaleString()+', '+FROZEN.n+' members. Compared with the current Sheet: '+ch+' seat(s) differ, '+nw+' member(s) not in the file.'}
+$('#freeze').onclick=freeze;
 $('#pgo').onclick=pubFind;$('#pq').onkeydown=e=>{if(e.key==='Enter')pubFind()};
-try{if(sessionStorage.getItem('adm')==='1')mode(true)}catch(e){}
+let ADM=false;try{ADM=sessionStorage.getItem('adm')==='1'}catch(e){}
+if(ADM)mode(true);
 if(/[?&]admin\b/.test(location.search)){$('#login').classList.remove('hid')}
 
-loadSheet();
-if(CFG.AUTO_REFRESH_SECONDS>0&&CFG.SHEET_ID)setInterval(loadSheet,CFG.AUTO_REFRESH_SECONDS*1000);
+(async()=>{if(!ADM){const f=await loadFrozen();if(f){PUBFROZEN=true;$('#psrc').textContent='';return}loadSheet()}})();
+if(CFG.AUTO_REFRESH_SECONDS>0&&CFG.SHEET_ID)setInterval(()=>{if(!PUBFROZEN)loadSheet()},CFG.AUTO_REFRESH_SECONDS*1000);
 </script>
 </body>
 </html>
