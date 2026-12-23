@@ -117,9 +117,13 @@ main,.pw,header{background:linear-gradient(160deg,rgba(248,233,179,.74),rgba(230
 #pres .big2{font-size:28px}
 
 .spin{display:flex;justify-content:center;padding:22px 0 14px}
-.dm{transform-origin:32px 32px;animation:dmspin 1.1s linear infinite}
-@keyframes dmspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.dm{animation-duration:3s}}
+.sg{transform-origin:32px 32px;animation:sgrot 2.2s ease-in-out infinite}
+.st,.sb{transform-box:fill-box;transform-origin:50% 100%}
+.st{animation:sgtop 2.2s linear infinite}.sb{animation:sgbot 2.2s linear infinite}.sm{animation:sgmid 2.2s linear infinite}
+@keyframes sgrot{0%,80%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+@keyframes sgtop{0%{transform:scaleY(1)}80%,100%{transform:scaleY(.04)}}
+@keyframes sgbot{0%{transform:scaleY(.04)}80%,100%{transform:scaleY(1)}}
+@keyframes sgmid{0%,78%{opacity:1}80%,100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -138,7 +142,7 @@ main,.pw,header{background:linear-gradient(160deg,rgba(248,233,179,.74),rgba(230
 <div id="qres" class="card hid" style="margin-bottom:12px"></div>
 <div class="cards" id="sum"></div>
 <div class="tabs" id="tabs">
- <button data-t="map" class="act">Seat map</button><button data-t="list">List</button><button data-t="ages">Age groups</button><button data-t="un">Unseated</button><button data-t="set">Reserve</button><button data-t="data">Data / Sheet</button>
+ <button data-t="map" class="act">Seat map</button><button data-t="list">List</button><button data-t="ages">Age groups</button><button data-t="un">Unseated</button><button data-t="set">Reserve</button><button data-t="chg">Changes</button><button data-t="data">Data / Sheet</button>
 </div>
 <section id="t-map">
  <div class="bar"><label>Floor<select id="floor"></select></label><label>Seat size<input type="range" id="zoom" min="14" max="40" value="24"></label><button id="rmode">Reserve mode: Off</button></div>
@@ -156,11 +160,13 @@ main,.pw,header{background:linear-gradient(160deg,rgba(248,233,179,.74),rgba(230
  <p class="m">For permanent blocks, write BLOCK in the Backend tab of the Google Sheet. Reserve here is only for trying things out.</p>
  <div class="bar"><label>Row<select id="rr"></select></label><label>From<input type="number" id="r1" min="1" value="1" style="width:80px"></label><label>To<input type="number" id="r2" min="1" value="1" style="width:80px"></label></div>
  <div class="bar"><button class="p" id="rdo">Reserve</button><button id="rundo">Remove</button><button id="rclr">Clear all</button></div><div class="m" id="rinfo"></div></div></section>
+<section id="t-chg" class="hid"><div class="card"><h2>Seat changes since the published seats.json</h2><div class="m" id="chgsum"></div><div class="bar" style="margin:8px 0 0"><button id="chgcsv">Download changes CSV</button></div></div>
+ <div class="tw" style="margin-top:10px"><table><thead><tr><th>ITS</th><th>Name</th><th>Published</th><th>Now</th><th class="hm">Why</th></tr></thead><tbody id="chgb"></tbody></table></div></section>
 <section id="t-data" class="hid two">
  <div class="card"><h2>Data status</h2><div id="status" class="m"></div><div class="bar" style="margin-top:10px"><button class="p" id="reload">Reload from Google Sheet</button></div>
   <label>Google Sheet link or ID<input id="sid" placeholder="https://docs.google.com/spreadsheets/d/…"></label><div class="bar"><button id="sidsave">Save and load</button></div><label>Or upload an Excel file (4 sheets)<input type="file" id="xl" accept=".xlsx,.xls"></label></div>
  <div class="card"><h2>Settings (this session only)</h2><div class="bar"><label>Minimum age<input type="number" id="minAge" min="0" max="99" style="width:100px"></label><label>Chair wall side<select id="wall"><option value="both">Both ends</option><option value="left">Left</option><option value="right">Right</option></select></label></div>
-  <button class="p" id="csv">Download allotment CSV</button><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h2>Freeze for members</h2><div class="m">When the allotment is final, download seats.json and upload it to GitHub next to index.html. Members will then see seats from that file and Google Sheet will no longer be used for them.</div><div class="bar" style="margin-top:8px"><button class="p" id="freeze">Freeze: download seats.json</button></div><div class="m" id="frz"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="m" style="margin-top:10px">Row order (from Backend PRIORITY / ROWGENDER)</div><div id="rowsum" class="m"></div><div id="warn"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>Type a new password to change the admin password<input id="npw"></label><div class="bar" style="margin-top:8px"><button id="mkh">Create hash</button></div><div class="m" id="hout" style="word-break:break-all">Paste the generated hash inside the quotes of ADMIN_PASSWORD_HASH in index.html.</div></div>
+  <button class="p" id="csv">Download allotment CSV</button><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h2>Freeze for members</h2><div class="m">When the allotment is final, download seats.json and upload it to GitHub next to index.html. Members will then see seats from that file and Google Sheet will no longer be used for them.</div><div class="bar" style="margin-top:8px"><button class="p" id="freeze">Freeze: download seats.json</button></div><div class="m" id="frz"></div><label style="flex-direction:row;align-items:center;gap:8px;margin-top:12px;color:var(--fg)"><input type="checkbox" id="lock" style="min-height:0;width:18px;height:18px"> Lock seats: keep everyone’s seat from the published seats.json</label><div class="m" id="lockinfo"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="m" style="margin-top:10px">Row order (from Backend PRIORITY / ROWGENDER)</div><div id="rowsum" class="m"></div><div id="warn"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>Type a new password to change the admin password<input id="npw"></label><div class="bar" style="margin-top:8px"><button id="mkh">Create hash</button></div><div class="m" id="hout" style="word-break:break-all">Paste the generated hash inside the quotes of ADMIN_PASSWORD_HASH in index.html.</div></div>
 </section>
 </main>
 </div>
@@ -188,7 +194,7 @@ const ALIAS={its:['its','itsid','itsno'],name:['fullname','name'],age:['age'],ge
 const DEF_PRIO=[['M','GM'],['M','GP'],['M','GMG'],['F','MSL'],['F','MML'],['F','LMS'],['F','LP'],['F','LM']];
 let P=[],PM=new Map(),ROWS=[],RID={},FLOORS=[],B={cfg:{},block:[],allot:[],quota:[],prio:[],chairseat:[],rowg:[]},PRIO=[],RG={},RORD={},PO={},W=[];
 let res=new Set(LS.get('res',[])),chairL=new Set(LS.get('chairL',[])),cfg={minAge:10,wall:'both',chairF:['MSL4','MSL5'],chairM:[]};
-let FROZEN=null,PUBFROZEN=false,CSET=new Set(),CSI={n:0,u:0},BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
+let LOCKON=LS.get('lock',true),LK={kept:0,lost:0},CHG=[],FROZEN=null,PUBFROZEN=false,CSET=new Set(),CSI={n:0,u:0},BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
 // ---------- parsing ----------
 function parseCSV(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}if(f!==''||r.length){r.push(f);R.push(r)}return R}
 const nid=s=>String(s==null?'':s).toUpperCase().replace(/[\s\-_]/g,'');const LABRE=/^(\p{L}{1,8})[\s\-_]?(\d{1,3})$/u;const colL=j=>{let t='',n=j+1;while(n>0){t=String.fromCharCode(65+(n-1)%26)+t;n=Math.floor((n-1)/26)}return t};
@@ -264,9 +270,12 @@ function place(R,list,out){const S=R.free,ch=list.filter(isCh),ot=list.filter(p=
  ch.forEach((p,j)=>out.set(p.i,{r:RID[R.id],s:wall[j]}));ot.forEach((p,j)=>out.set(p.i,{r:RID[R.id],s:rest[j]}));
  const u=new Set([...wall,...rest]);R.free=S.filter(i=>!u.has(i))}
 let W2=[];
-function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];ST={};W2=[];CSI={n:0,u:0};
+function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];ST={};W2=[];CSI={n:0,u:0};LK={kept:0,lost:0};
  B.allot.forEach(m=>{const p=PM.get(m.its),R=RID[m.row];if(!p||!R){W2.push(!m.its?'ALLOT line has an empty ITS (Row '+m.row+'): fill the ITS column or put # before the Action':!p?'ALLOT: ITS '+m.its+' not found in the Main sheet':'ALLOT: row '+m.row+' not found in the map');return}const i=R.seats.indexOf(m.seat);const k=R.id+'-'+m.seat;
   if(isNaN(m.seat)){W2.push('ALLOT: From (seat number) is empty: ITS '+m.its);return}if(i<0||BLOCK.has(k)||man.has(k)||done.has(p.i)){W2.push('ALLOT failed: ITS '+m.its+' → '+k+(i<0?' (this seat number is not in the row)':BLOCK.has(k)?' (seat is blocked)':man.has(k)||done.has(p.i)?' (seat or member used twice)':''));return}out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i)});
+ if(LOCKON&&FROZEN){P.forEach(p=>{const e=FROZEN.m.get(p.i);if(!e||e[5]!==0||done.has(p.i))return;const R=RID[e[2]],i=R?R.seats.indexOf(+e[3]):-1,k=R?R.id+'-'+e[3]:'';
+  if(i<0||RG[R.id]!==p.g||BLOCK.has(k)||res.has(k)||man.has(k)){LK.lost++;return}
+  out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i);LK.kept++})}
  for(const g of['M','F']){
   const rows=ROWS.filter(r=>RG[r.id]===g).sort((x,y)=>PO[x.id]-PO[y.id]).map(r=>({id:r.id,n:r.n,back:r.back,free:cOut(r.n).filter(i=>{const k=key(r,i);return!BLOCK.has(k)&&!res.has(k)&&!man.has(k)})}));
   const cap=rows.reduce((t,r)=>t+r.free.length,0),all=P.filter(p=>p.g===g);
@@ -287,7 +296,7 @@ function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];
    rem().filter(isCh).forEach((p,j)=>{const c=cand[j];if(!c)return;out.set(p.i,{r:RID[c.R.id],s:c.i});c.R.free=c.R.free.filter(x=>x!==c.i)})}
   fill(rem(),rows);
   UN.push(...rem());
-  ST[g]={tot:all.length,el:pool.length,cap,al:0,qe:qp.reduce((t,x)=>t+x.R.free.length,0)};
+  ST[g]={tot:all.length,el:pool.length+all.filter(p=>done.has(p.i)).length,cap:ROWS.filter(r=>RG[r.id]===g).reduce((t,r)=>t+r.seats.filter(sn=>{const k=r.id+'-'+sn;return!BLOCK.has(k)&&!res.has(k)}).length,0),al:0,qe:qp.reduce((t,x)=>t+x.R.free.length,0)};
  }
  byP=new Map();byS=new Map();out.forEach((v,i)=>{byP.set(i,v);const p=PM.get(i);byS.set(key(v.r,v.s),p);ST[p.g].al++});
  for(const g of['M','F'])ST[g].res=ROWS.filter(r=>RG[r.id]===g).reduce((t,r)=>t+r.seats.filter(s=>res.has(r.id+'-'+s)||BLOCK.has(r.id+'-'+s)).length,0)}
@@ -306,7 +315,7 @@ function renderMap(){const F=FLOORS[+$('#floor').value||0];if(!F)return;const sz
  const bs=[...new Set(P.filter(p=>byP.has(p.i)).map(p=>band(p.a)))].sort((a,b)=>b-a);
  $('#legend').innerHTML=bs.map(b=>`<span style="--h:${hue(b)}">${b}–${b+4}</span>`).join('')+'<span style="background:none;border:2px solid #d4a017">S Shaikh</span><span style="background:none;box-shadow:inset 0 -4px 0 var(--acc2)">C Chair</span><span style="background:none;border:1px dashed var(--acc)">Age-reserved</span><span style="background:none;border:1px dashed var(--acc2)">Reserved for chair (empty)</span><span style="background:none;border:1px solid var(--res)">B/R block</span>'}
 function renderSum(){const nm={M:'Male',F:'Female'};
- $('#sum').innerHTML=['M','F'].map(g=>{const s=ST[g];return`<div class="card"><h2>${nm[g]}</h2><div><span class="big">${s.al}</span> / ${s.el} seated</div><div class="m">Total ${s.tot} · seats available ${s.cap} · blocked ${s.res}${s.qe?' · age-reserved empty '+s.qe:''}</div>${s.el>s.cap?`<div class="warn">${s.el-s.cap} will not get a seat (not enough seats)</div>`:''}</div>`}).join('')+`<div class="card"><h2>Shaikh / Chair</h2><div>Shaikh ${P.filter(p=>p.s).length} · Chair ${P.filter(isCh).length}</div><div class="m">Seats reserved for chair ${CSI.n}, filled by chair members ${CSI.u}${CSI.n>CSI.u?' (remaining '+(CSI.n-CSI.u)+' given to others)':''}</div><div class="m">Under ${cfg.minAge} years: ${EX.length}</div></div>`}
+ $('#sum').innerHTML=['M','F'].map(g=>{const s=ST[g];return`<div class="card"><h2>${nm[g]}</h2><div><span class="big">${s.al}</span> / ${s.el} seated</div><div class="m">Total ${s.tot} · seats available ${s.cap} · blocked ${s.res}${s.qe?' · age-reserved empty '+s.qe:''}</div>${s.el>s.al?`<div class="warn">${s.el-s.al} will not get a seat (not enough seats)</div>`:''}</div>`}).join('')+`<div class="card"><h2>Shaikh / Chair</h2><div>Shaikh ${P.filter(p=>p.s).length} · Chair ${P.filter(isCh).length}</div><div class="m">Seats reserved for chair ${CSI.n}, filled by chair members ${CSI.u}${CSI.n>CSI.u?' (remaining '+(CSI.n-CSI.u)+' given to others)':''}</div><div class="m">Under ${cfg.minAge} years: ${EX.length}</div></div>`}
 const note=p=>[p.s?'Shaikh':'',isCh(p)?'Chair':''].filter(Boolean).join(', ');
 const sno=v=>v.r.seats[v.s];
 function renderList(){const g=$('#fg').value,r=$('#fr').value.trim().toUpperCase(),q=$('#fs').value.trim().toLowerCase();
@@ -320,15 +329,15 @@ function renderAges(){$('#ag').innerHTML=['M','F'].map(g=>{const m=new Map();
  return`<div><h2>${g==='M'?'Male':'Female'}</h2><div class="tw"><table><thead><tr><th>Age group</th><th>Count</th><th>Rows</th></tr></thead><tbody>${tr}</tbody></table></div></div>`}).join('')}
 function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,'Seats full']),...EX.map(p=>[p,'Under '+cfg.minAge+' years'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'Male':'Female'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
 function rowSum(g){const ids=Object.keys(PO).filter(k=>RG[k]===g).sort((a,b)=>PO[a]-PO[b]);const out=[];let cur=null;ids.forEach(id=>{const R=RID[id];if(cur&&cur.pre===R.pre&&R.k===cur.z+1){cur.z=R.k}else{cur={pre:R.pre,a:R.k,z:R.k};out.push(cur)}});return out.map(c=>c.pre+(c.a===c.z?c.a:c.a+'–'+c.z)).join(' → ')}
-function renderData(){frzNote();const all=[...W,...W2];$('#rowsum').innerHTML='<b>Male:</b> '+E(rowSum('M')||'—')+'<br><b>Female:</b> '+E(rowSum('F')||'—');$('#status').textContent=`Source: ${loadedFrom} · ${P.length} members · ${ROWS.length} rows · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
+function renderData(){frzNote();$('#lockinfo').textContent=FROZEN?('Locked seats kept: '+LK.kept+(LK.lost?' · locked seats that could not be kept (blocked, row changed or removed): '+LK.lost:'')+(LOCKON?'':' (lock is OFF)')):'No published seats.json found, so no seats are locked yet.';const all=[...W,...W2];$('#rowsum').innerHTML='<b>Male:</b> '+E(rowSum('M')||'—')+'<br><b>Female:</b> '+E(rowSum('F')||'—');$('#status').textContent=`Source: ${loadedFrom} · ${P.length} members · ${ROWS.length} rows · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
  $('#warn').innerHTML=all.length?`<div class="warn" style="margin-top:10px">Notices (${all.length})</div><ul class="w">${all.slice(0,40).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
-function refresh(save){if(save){LS.set('res',[...res]);LS.set('chairL',[...chairL])}compute();renderSum();renderMap();renderList();renderAges();renderUn();renderData();
+function refresh(save){if(save){LS.set('res',[...res]);LS.set('chairL',[...chairL])}compute();renderSum();renderMap();renderList();renderAges();renderUn();renderChanges();renderData();
  $('#rinfo').textContent='Reserved: '+res.size;$('#psrc').textContent='';$('#src').textContent=P.length+' members · '+loadedFrom}
 // ---------- events ----------
 $('#minAge').onchange=e=>{cfg.minAge=Math.max(0,+e.target.value||0);refresh()};$('#wall').onchange=e=>{cfg.wall=e.target.value;refresh()};
 $('#floor').onchange=renderMap;$('#zoom').oninput=e=>{document.documentElement.style.setProperty('--sz',e.target.value+'px');renderMap()};
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'};
-const TABS=['map','list','ages','un','set','data'];
+const TABS=['map','list','ages','un','set','chg','data'];
 function tab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('act',x.dataset.t===t));TABS.forEach(x=>$('#t-'+x).classList.toggle('hid',x!==t))}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 ['fg','fr','fs'].forEach(i=>$('#'+i).oninput=renderList);
@@ -409,7 +418,7 @@ async function stickerUI(o,name,its,row,seat,floor){const c=await drawSticker(na
 // ---------- public / admin ----------
 const ADMIN_HASH=(window.APP_CONFIG||{}).ADMIN_PASSWORD_HASH||'';
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function mode(adm){$('#pubUI').classList.toggle('hid',adm);$('#adminUI').classList.toggle('hid',!adm);try{sessionStorage.setItem('adm',adm?'1':'')}catch(e){}if(adm){tab('map');renderMap();if(PUBFROZEN||!P.length){PUBFROZEN=false;loadSheet();loadFrozen().then(()=>renderData())}}}
+function mode(adm){$('#pubUI').classList.toggle('hid',adm);$('#adminUI').classList.toggle('hid',!adm);try{sessionStorage.setItem('adm',adm?'1':'')}catch(e){}if(adm){tab('map');renderMap();if(PUBFROZEN||!P.length){PUBFROZEN=false;loadSheet();loadFrozen().then(()=>{if(P.length)refresh()})}}}
 $('#admlink').onclick=e=>{e.preventDefault();$('#login').classList.remove('hid');$('#lpw').focus()};
 $('#lcx').onclick=()=>{$('#login').classList.add('hid');$('#lerr').textContent=''};
 $('#lgo').onclick=async()=>{try{if(ADMIN_HASH&&await sha($('#lpw').value)===ADMIN_HASH){$('#lpw').value='';$('#lerr').textContent='';$('#login').classList.add('hid');mode(true)}else $('#lerr').textContent='Wrong password'}catch(e){$('#lerr').textContent='Login is not possible in this browser (https needed)'}};
@@ -429,13 +438,28 @@ async function pubFindInner(q,o){o.textContent='';const add=(t,c)=>{const d=docu
  if(v){add('Row '+v.r.id+' · Seat '+sno(v),'big2');add((FLOORS[v.r.fl]||{}).name||'');noteBox(o);await stickerUI(o,p.n,p.i,v.r.id,sno(v),(FLOORS[v.r.fl]||{}).name||'')}
  else add(p.a<cfg.minAge?'No seat is assigned for this age.':NS,'warn')}
 let PBUSY=false;
-const DAMARU='<svg viewBox="0 0 64 64" width="76" height="76" aria-hidden="true"><g class="dm"><path d="M32 32Q9 26 5 44" fill="none" stroke="#0f6b4e" stroke-width="2.5" stroke-linecap="round"/><circle cx="5" cy="46" r="4.5" fill="#d4af37" stroke="#0f6b4e" stroke-width="2"/><path d="M32 32Q55 26 59 44" fill="none" stroke="#0f6b4e" stroke-width="2.5" stroke-linecap="round"/><circle cx="59" cy="46" r="4.5" fill="#d4af37" stroke="#0f6b4e" stroke-width="2"/><path d="M17 9h30L35 32l12 23H17l12-23z" fill="#d4af37" stroke="#0f6b4e" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="3.2" fill="#0f6b4e"/></g></svg>';
+const SANDGLASS='<svg viewBox="0 0 64 64" width="76" height="76" aria-hidden="true"><g class="sg"><rect x="13" y="5" width="38" height="5" rx="2" fill="#0f6b4e"/><rect x="13" y="54" width="38" height="5" rx="2" fill="#0f6b4e"/><path d="M18 10h28c0 12-8 16-8 22s8 10 8 22H18c0-12 8-16 8-22s-8-10-8-22z" fill="#fffbe8" stroke="#0f6b4e" stroke-width="2.5" stroke-linejoin="round"/><path class="st" d="M22 14h20c-1 7-5 11-9 15h-2c-4-4-8-8-9-15z" fill="#d4af37"/><path class="sm" d="M32 32v17" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round"/><path class="sb" d="M22 50h20c-1-7-5-11-9-15h-2c-4 4-8 8-9 15z" fill="#d4af37"/></g></svg>';
 async function pubFind(){if(PBUSY)return;const q=$('#pq').value.trim(),o=$('#pres');
  if(!q){o.textContent='Please enter your ITS number.';return}
  PBUSY=true;$('#pgo').disabled=true;$('#pq').disabled=true;o.textContent='';
- const sp=document.createElement('div');sp.className='spin';sp.setAttribute('role','status');sp.setAttribute('aria-label','Please wait');sp.innerHTML=DAMARU;o.append(sp);
- try{await new Promise(r=>setTimeout(r,5000+Math.random()*2000));await pubFindInner(q,o)}
+ const sp=document.createElement('div');sp.className='spin';sp.setAttribute('role','status');sp.setAttribute('aria-label','Please wait');sp.innerHTML=SANDGLASS;o.append(sp);
+ try{await new Promise(r=>setTimeout(r,3000+Math.random()*2000));await pubFindInner(q,o)}
  finally{PBUSY=false;$('#pgo').disabled=false;$('#pq').disabled=false}}
+
+// ---------- changes vs published file ----------
+function renderChanges(){CHG=[];const sum=$('#chgsum'),tb=$('#chgb');if(!sum)return;
+ if(!FROZEN){sum.textContent='No published seats.json found on the site, so there is nothing to compare with.';tb.innerHTML='';return}
+ const oldTxt=e=>e[5]===0?e[2]+'-'+e[3]:(e[5]===1?'No seat (under age)':'No seat');
+ P.forEach(p=>{const e=FROZEN.m.get(p.i),v=byP.get(p.i),now=v?v.r.id+'-'+sno(v):(p.a<cfg.minAge?'No seat (under age)':'No seat');
+  if(!e){CHG.push([p.i,p.n,'— (not in file)',now,'New member']);return}
+  const old=oldTxt(e);if(old===now)return;
+  CHG.push([p.i,p.n,old,now,e[5]!==0?'Newly seated':(v?(LOCKON?'Locked seat no longer valid (blocked, row changed or removed)':'Seat changed (lock is off)'):(LOCKON?'Locked seat no longer valid and no free seat left':'Lost seat'))])});
+ const inP=new Set(P.map(p=>p.i));FROZEN.m.forEach((e,i)=>{if(!inP.has(i))CHG.push([i,e[1],oldTxt(e),'— (removed from Sheet)','Removed from Sheet'])});
+ CHG.sort((a,b)=>a[4].localeCompare(b[4])||a[1].localeCompare(b[1]));
+ sum.textContent=CHG.length+' member(s) differ from the published file (made '+new Date(FROZEN.t).toLocaleString()+'). Seat lock is '+(LOCKON?'ON':'OFF')+'.';
+ tb.innerHTML=CHG.map(r=>`<tr><td>${E(r[0])}</td><td>${E(r[1])}</td><td>${E(r[2])}</td><td>${E(r[3])}</td><td class="hm">${E(r[4])}</td></tr>`).join('')}
+$('#lock').checked=LOCKON;$('#lock').onchange=e=>{LOCKON=e.target.checked;LS.set('lock',LOCKON);refresh()};
+$('#chgcsv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',blob=new Blob(['\ufeff'+[['ITS','Name','Published','Now','Why'].join(','),...CHG.map(r=>r.map(q).join(','))].join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='seat_changes.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 // ---------- freeze ----------
 async function loadFrozen(){try{const r=await fetch('seats.json',{cache:'no-cache'});if(!r.ok)return null;const j=await r.json();if(!j||!Array.isArray(j.d))return null;FROZEN={t:j.t,n:j.d.length,m:new Map(j.d.map(a=>[String(a[0]),a]))};return FROZEN}catch(e){return null}}
 function freeze(){if(!P.length||!byP.size){alert('Nothing to freeze yet. Load the Google Sheet first.');return}
