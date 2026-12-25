@@ -206,6 +206,8 @@ function parseMain(a){const w=[];let h=-1;const all=new Set(Object.values(ALIAS)
  else a[h].forEach((c,j)=>{const n=norm(c);for(const k in ALIAS)if(ALIAS[k].includes(n)&&!(k in col))col[k]=j});
  for(const k of['its','name','age','gender'])if(!(k in col))col[k]=DEFC[k];
  if(h<0||!Object.keys(col).some(k=>k==='pos'||k==='chair'||k==='file'))for(const k of['file','pos','chair'])if(!(k in col))col[k]=DEFC[k];
+ if(!('chair' in col)&&h>=0){const j=a[h].findIndex(c=>norm(c).includes('chair'));if(j>=0)col.chair=j}
+ if(!('chair' in col))w.push('Main: no Chair column found (the header should contain the word Chair)');
  const seen=new Set(),L=[];
  for(let i=h+1;i<a.length;i++){const r=a[i],its=String(r[col.its]||'').trim();if(!its||!/\d/.test(its))continue;if(seen.has(its)){w.push('Duplicate ITS: '+its);continue}seen.add(its);
   const age=parseInt(r[col.age]);if(isNaN(age)){w.push('Age missing: '+its);continue}
@@ -274,7 +276,7 @@ function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];
  B.allot.forEach(m=>{const p=PM.get(m.its),R=RID[m.row];if(!p||!R){W2.push(!m.its?'ALLOT line has an empty ITS (Row '+m.row+'): fill the ITS column or put # before the Action':!p?'ALLOT: ITS '+m.its+' not found in the Main sheet':'ALLOT: row '+m.row+' not found in the map');return}const i=R.seats.indexOf(m.seat);const k=R.id+'-'+m.seat;
   if(isNaN(m.seat)){W2.push('ALLOT: From (seat number) is empty: ITS '+m.its);return}if(i<0||BLOCK.has(k)||man.has(k)||done.has(p.i)){W2.push('ALLOT failed: ITS '+m.its+' → '+k+(i<0?' (this seat number is not in the row)':BLOCK.has(k)?' (seat is blocked)':man.has(k)||done.has(p.i)?' (seat or member used twice)':''));return}out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i)});
  if(LOCKON&&FROZEN){P.forEach(p=>{const e=FROZEN.m.get(p.i);if(!e||e[5]!==0||done.has(p.i))return;const R=RID[e[2]],i=R?R.seats.indexOf(+e[3]):-1,k=R?R.id+'-'+e[3]:'';
-  if(i<0||RG[R.id]!==p.g||BLOCK.has(k)||res.has(k)||man.has(k)){LK.lost++;return}
+  if(i<0||RG[R.id]!==p.g||BLOCK.has(k)||res.has(k)||man.has(k)||(isCh(p)&&!CSET.has(k))){LK.lost++;return}
   out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i);LK.kept++})}
  for(const g of['M','F']){
   const rows=ROWS.filter(r=>RG[r.id]===g).sort((x,y)=>PO[x.id]-PO[y.id]).map(r=>({id:r.id,n:r.n,back:r.back,free:cOut(r.n).filter(i=>{const k=key(r,i);return!BLOCK.has(k)&&!res.has(k)&&!man.has(k)})}));
