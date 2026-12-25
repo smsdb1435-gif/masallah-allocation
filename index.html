@@ -286,15 +286,12 @@ function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];
   cs.sort((a,b)=>a.o-b.o||a.i-b.i);
   const fill=(list,rs)=>{const q=list.slice();for(const R of rs){if(!q.length)break;const t=q.splice(0,R.free.length);if(t.length)place(R,t,out)}};
   const rem=()=>pool.filter(p=>!out.has(p.i));
-  fill(rem().filter(p=>p.s),rows);
-  qp.forEach(({q,R})=>{const l=rem().filter(p=>!p.s&&p.a>=q.aMin&&p.a<=q.aMax).slice(0,R.free.length);if(l.length)place(R,l,out)});
-  let cu=0;rem().filter(p=>isCh(p)&&!p.s).forEach(p=>{if(cu>=cs.length)return;const c=cs[cu++];out.set(p.i,{r:RID[c.R.id],s:c.i})});
+  fill(rem().filter(p=>p.s&&!isCh(p)),rows);
+  qp.forEach(({q,R})=>{const l=rem().filter(p=>!p.s&&!isCh(p)&&p.a>=q.aMin&&p.a<=q.aMax).slice(0,R.free.length);if(l.length)place(R,l,out)});
+  let cu=0;rem().filter(isCh).sort((x,y)=>(y.s?1:0)-(x.s?1:0)).forEach(p=>{if(cu>=cs.length)return;const c=cs[cu++];out.set(p.i,{r:RID[c.R.id],s:c.i})});
   cs.slice(cu).forEach(c=>c.R.free.push(c.i));rows.forEach(R=>{const f=new Set(R.free);R.free=cOut(R.n).filter(i=>f.has(i))});
   CSI.n+=cs.length;CSI.u+=cu;
-  const cr=g==='F'?cfg.chairF:cfg.chairM;
-  if(cr.length){const cand=[];cr.forEach((id,ri)=>{const R=rows.find(r=>r.id===id);if(R)R.free.forEach(i=>cand.push({R,i,d:wd(i,R.n,R.back),ri}))});cand.sort((a,b)=>a.d-b.d||a.ri-b.ri||a.i-b.i);
-   rem().filter(isCh).forEach((p,j)=>{const c=cand[j];if(!c)return;out.set(p.i,{r:RID[c.R.id],s:c.i});c.R.free=c.R.free.filter(x=>x!==c.i)})}
-  fill(rem(),rows);
+  fill(rem().filter(p=>!isCh(p)),rows);
   UN.push(...rem());
   ST[g]={tot:all.length,el:pool.length+all.filter(p=>done.has(p.i)).length,cap:ROWS.filter(r=>RG[r.id]===g).reduce((t,r)=>t+r.seats.filter(sn=>{const k=r.id+'-'+sn;return!BLOCK.has(k)&&!res.has(k)}).length,0),al:0,qe:qp.reduce((t,x)=>t+x.R.free.length,0)};
  }
@@ -327,7 +324,7 @@ function renderAges(){$('#ag').innerHTML=['M','F'].map(g=>{const m=new Map();
  P.filter(p=>p.g===g&&byP.has(p.i)).forEach(p=>{const b=band(p.a),o0=PO[byP.get(p.i).r.id]??0;let o=m.get(b);if(!o){o={n:0,a:o0,z:o0};m.set(b,o)}o.n++;o.a=Math.min(o.a,o0);o.z=Math.max(o.z,o0)});
  const tr=[...m].sort((a,b)=>b[0]-a[0]).map(([b,o])=>`<tr><td>${b}–${b+4}</td><td>${o.n}</td><td>${E(Object.keys(PO).filter(k=>PO[k]===o.a&&RG[k]===g)[0]||'')}${o.a!==o.z?' → '+E(Object.keys(PO).filter(k=>PO[k]===o.z&&RG[k]===g)[0]||''):''}</td></tr>`).join('');
  return`<div><h2>${g==='M'?'Male':'Female'}</h2><div class="tw"><table><thead><tr><th>Age group</th><th>Count</th><th>Rows</th></tr></thead><tbody>${tr}</tbody></table></div></div>`}).join('')}
-function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,'Seats full']),...EX.map(p=>[p,'Under '+cfg.minAge+' years'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'Male':'Female'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
+function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,isCh(p)?'No CHAIRSEAT available':'Seats full']),...EX.map(p=>[p,'Under '+cfg.minAge+' years'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'Male':'Female'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
 function rowSum(g){const ids=Object.keys(PO).filter(k=>RG[k]===g).sort((a,b)=>PO[a]-PO[b]);const out=[];let cur=null;ids.forEach(id=>{const R=RID[id];if(cur&&cur.pre===R.pre&&R.k===cur.z+1){cur.z=R.k}else{cur={pre:R.pre,a:R.k,z:R.k};out.push(cur)}});return out.map(c=>c.pre+(c.a===c.z?c.a:c.a+'–'+c.z)).join(' → ')}
 function renderData(){frzNote();$('#lockinfo').textContent=FROZEN?('Locked seats kept: '+LK.kept+(LK.lost?' · locked seats that could not be kept (blocked, row changed or removed): '+LK.lost:'')+(LOCKON?'':' (lock is OFF)')):'No published seats.json found, so no seats are locked yet.';const all=[...W,...W2];$('#rowsum').innerHTML='<b>Male:</b> '+E(rowSum('M')||'—')+'<br><b>Female:</b> '+E(rowSum('F')||'—');$('#status').textContent=`Source: ${loadedFrom} · ${P.length} members · ${ROWS.length} rows · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
  $('#warn').innerHTML=all.length?`<div class="warn" style="margin-top:10px">Notices (${all.length})</div><ul class="w">${all.slice(0,40).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
@@ -443,7 +440,7 @@ async function pubFind(){if(PBUSY)return;const q=$('#pq').value.trim(),o=$('#pre
  if(!q){o.textContent='Please enter your ITS number.';return}
  PBUSY=true;$('#pgo').disabled=true;$('#pq').disabled=true;o.textContent='';
  const sp=document.createElement('div');sp.className='spin';sp.setAttribute('role','status');sp.setAttribute('aria-label','Please wait');sp.innerHTML=SANDGLASS;o.append(sp);
- try{await new Promise(r=>setTimeout(r,3000+Math.random()*2000));await pubFindInner(q,o)}
+ try{await new Promise(r=>setTimeout(r,3000));await pubFindInner(q,o)}
  finally{PBUSY=false;$('#pgo').disabled=false;$('#pq').disabled=false}}
 
 // ---------- changes vs published file ----------
