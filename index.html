@@ -194,7 +194,7 @@ const ALIAS={its:['its','itsid','itsno'],name:['fullname','name'],age:['age'],ge
 const DEF_PRIO=[['M','GM'],['M','GP'],['M','GMG'],['F','MSL'],['F','MML'],['F','LMS'],['F','LP'],['F','LM']];
 let P=[],PM=new Map(),ROWS=[],RID={},FLOORS=[],B={cfg:{},block:[],allot:[],quota:[],prio:[],chairseat:[],rowg:[]},PRIO=[],RG={},RORD={},PO={},W=[];
 let res=new Set(LS.get('res',[])),chairL=new Set(LS.get('chairL',[])),cfg={minAge:10,wall:'both',chairF:['MSL4','MSL5'],chairM:[]};
-let LOCKON=LS.get('lock',true),LK={kept:0,lost:0},CHG=[],FROZEN=null,PUBFROZEN=false,CSET=new Set(),CSI={n:0,u:0},BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
+let CSG={M:0,F:0},LOCKON=LS.get('lock',true),LK={kept:0,lost:0},CHG=[],FROZEN=null,PUBFROZEN=false,CSET=new Set(),CSI={n:0,u:0},BLOCK=new Set(),QS=new Map(),byP=new Map(),byS=new Map(),UN=[],EX=[],ST={},loadedFrom='';
 // ---------- parsing ----------
 function parseCSV(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}if(f!==''||r.length){r.push(f);R.push(r)}return R}
 const nid=s=>String(s==null?'':s).toUpperCase().replace(/[\s\-_]/g,'');const LABRE=/^(\p{L}{1,8})[\s\-_]?(\d{1,3})$/u;const colL=j=>{let t='',n=j+1;while(n>0){t=String.fromCharCode(65+(n-1)%26)+t;n=Math.floor((n-1)/26)}return t};
@@ -253,7 +253,7 @@ function setup(main,maps,back){W=[...main.w,...(back.w||[])];P=main.L;PM=new Map
   chairF:c.chairrowsfemale!==undefined?c.chairrowsfemale.split(/[\s,;]+/).filter(Boolean).map(nid):['MSL4','MSL5'],chairM:(c.chairrowsmale||'').split(/[\s,;]+/).filter(Boolean).map(nid)};
  BLOCK=new Set();B.block.forEach(b=>{const R=RID[b.row];if(!R){W.push('BLOCK: row not found '+b.row);return}R.seats.forEach(s=>{if((isNaN(b.from)||s>=b.from)&&(isNaN(b.to)||s<=b.to))BLOCK.add(R.id+'-'+s)})});
  CSET=new Set();B.chairseat.forEach(c=>{const R=RID[c.row];if(!R){W.push('CHAIRSEAT: row not found '+c.row);return}R.seats.forEach(x=>{if((isNaN(c.from)||x>=c.from)&&(isNaN(c.to)||x<=c.to))CSET.add(R.id+'-'+x)})});
- QS=new Map();B.quota.forEach(q=>{const R=RID[q.row];if(!R){W.push('AGEQUOTA: row not found '+q.row);return}R.seats.forEach(s=>{if(s>=q.from&&s<=q.to)QS.set(R.id+'-'+s,q.aMin+'–'+q.aMax)})});
+  QS=new Map();B.quota.forEach(q=>{const R=RID[q.row];if(!R){W.push('AGEQUOTA: row not found '+q.row);return}R.seats.forEach(s=>{if(s>=q.from&&s<=q.to)QS.set(R.id+'-'+s,q.aMin+'–'+q.aMax)})});
  [...cfg.chairF,...cfg.chairM].forEach(id=>{if(!RID[id])W.push('ChairRows: row not found '+id)});maps.forEach(m=>W.push(...m.w));$('#minAge').value=cfg.minAge;$('#wall').value=cfg.wall;
  $('#floor').innerHTML=FLOORS.map((f,i)=>`<option value="${i}">${E(f.name)}</option>`).join('');
  $('#rr').innerHTML=ROWS.map(r=>`<option>${r.id}</option>`).join('');
@@ -272,11 +272,13 @@ function place(R,list,out){const S=R.free,ch=list.filter(isCh),ot=list.filter(p=
  ch.forEach((p,j)=>out.set(p.i,{r:RID[R.id],s:wall[j]}));ot.forEach((p,j)=>out.set(p.i,{r:RID[R.id],s:rest[j]}));
  const u=new Set([...wall,...rest]);R.free=S.filter(i=>!u.has(i))}
 let W2=[];
-function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];ST={};W2=[];CSI={n:0,u:0};LK={kept:0,lost:0};
+function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];ST={};W2=[];CSI={n:0,u:0};LK={kept:0,lost:0};CSG={M:0,F:0};
  B.allot.forEach(m=>{const p=PM.get(m.its),R=RID[m.row];if(!p||!R){W2.push(!m.its?'ALLOT line has an empty ITS (Row '+m.row+'): fill the ITS column or put # before the Action':!p?'ALLOT: ITS '+m.its+' not found in the Main sheet':'ALLOT: row '+m.row+' not found in the map');return}const i=R.seats.indexOf(m.seat);const k=R.id+'-'+m.seat;
   if(isNaN(m.seat)){W2.push('ALLOT: From (seat number) is empty: ITS '+m.its);return}if(i<0||BLOCK.has(k)||man.has(k)||done.has(p.i)){W2.push('ALLOT failed: ITS '+m.its+' → '+k+(i<0?' (this seat number is not in the row)':BLOCK.has(k)?' (seat is blocked)':man.has(k)||done.has(p.i)?' (seat or member used twice)':''));return}out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i)});
+ const DEF=[];
  if(LOCKON&&FROZEN){P.forEach(p=>{const e=FROZEN.m.get(p.i);if(!e||e[5]!==0||done.has(p.i))return;const R=RID[e[2]],i=R?R.seats.indexOf(+e[3]):-1,k=R?R.id+'-'+e[3]:'';
   if(i<0||RG[R.id]!==p.g||BLOCK.has(k)||res.has(k)||man.has(k)||(isCh(p)&&!CSET.has(k))){LK.lost++;return}
+  if(!isCh(p)&&CSET.has(k)){DEF.push({p,R,i});return}
   out.set(p.i,{r:R,s:i});man.add(k);done.add(p.i);LK.kept++})}
  for(const g of['M','F']){
   const rows=ROWS.filter(r=>RG[r.id]===g).sort((x,y)=>PO[x.id]-PO[y.id]).map(r=>({id:r.id,n:r.n,back:r.back,free:cOut(r.n).filter(i=>{const k=key(r,i);return!BLOCK.has(k)&&!res.has(k)&&!man.has(k)})}));
@@ -291,7 +293,8 @@ function compute(){const out=new Map(),man=new Set(),done=new Set();UN=[];EX=[];
   fill(rem().filter(p=>p.s&&!isCh(p)),rows);
   qp.forEach(({q,R})=>{const l=rem().filter(p=>!p.s&&!isCh(p)&&p.a>=q.aMin&&p.a<=q.aMax).slice(0,R.free.length);if(l.length)place(R,l,out)});
   let cu=0;rem().filter(isCh).sort((x,y)=>(y.s?1:0)-(x.s?1:0)).forEach(p=>{if(cu>=cs.length)return;const c=cs[cu++];out.set(p.i,{r:RID[c.R.id],s:c.i})});
-  cs.slice(cu).forEach(c=>c.R.free.push(c.i));rows.forEach(R=>{const f=new Set(R.free);R.free=cOut(R.n).filter(i=>f.has(i))});
+  const unused=cs.slice(cu);DEF.forEach(d=>{if(d.p.g!==g||out.has(d.p.i))return;const x=unused.findIndex(c=>c.R.id===d.R.id&&c.i===d.i);if(x>=0){out.set(d.p.i,{r:d.R,s:d.i});unused.splice(x,1);LK.kept++}else LK.lost++});
+  unused.forEach(c=>c.R.free.push(c.i));CSG[g]=cs.length;rows.forEach(R=>{const f=new Set(R.free);R.free=cOut(R.n).filter(i=>f.has(i))});
   CSI.n+=cs.length;CSI.u+=cu;
   fill(rem().filter(p=>!isCh(p)),rows);
   UN.push(...rem());
@@ -326,7 +329,7 @@ function renderAges(){$('#ag').innerHTML=['M','F'].map(g=>{const m=new Map();
  P.filter(p=>p.g===g&&byP.has(p.i)).forEach(p=>{const b=band(p.a),o0=PO[byP.get(p.i).r.id]??0;let o=m.get(b);if(!o){o={n:0,a:o0,z:o0};m.set(b,o)}o.n++;o.a=Math.min(o.a,o0);o.z=Math.max(o.z,o0)});
  const tr=[...m].sort((a,b)=>b[0]-a[0]).map(([b,o])=>`<tr><td>${b}–${b+4}</td><td>${o.n}</td><td>${E(Object.keys(PO).filter(k=>PO[k]===o.a&&RG[k]===g)[0]||'')}${o.a!==o.z?' → '+E(Object.keys(PO).filter(k=>PO[k]===o.z&&RG[k]===g)[0]||''):''}</td></tr>`).join('');
  return`<div><h2>${g==='M'?'Male':'Female'}</h2><div class="tw"><table><thead><tr><th>Age group</th><th>Count</th><th>Rows</th></tr></thead><tbody>${tr}</tbody></table></div></div>`}).join('')}
-function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,isCh(p)?'No CHAIRSEAT available':'Seats full']),...EX.map(p=>[p,'Under '+cfg.minAge+' years'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'Male':'Female'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
+function renderUn(){$('#ub').innerHTML=[...UN.map(p=>[p,isCh(p)?(CSG[p.g]?'All '+CSG[p.g]+' CHAIRSEAT seats for '+(p.g==='M'?'men':'women')+' are taken':'No CHAIRSEAT seats defined in '+(p.g==='M'?'men':'women')+' rows (CHAIRSEAT rows must be rows given to '+(p.g==='M'?'men':'women')+')'):'Seats full']),...EX.map(p=>[p,'Under '+cfg.minAge+' years'])].map(([p,w])=>`<tr><td>${E(p.i)}</td><td>${E(p.n)}</td><td class="hm">${p.g==='M'?'Male':'Female'}</td><td>${p.a}</td><td>${w}</td></tr>`).join('')}
 function rowSum(g){const ids=Object.keys(PO).filter(k=>RG[k]===g).sort((a,b)=>PO[a]-PO[b]);const out=[];let cur=null;ids.forEach(id=>{const R=RID[id];if(cur&&cur.pre===R.pre&&R.k===cur.z+1){cur.z=R.k}else{cur={pre:R.pre,a:R.k,z:R.k};out.push(cur)}});return out.map(c=>c.pre+(c.a===c.z?c.a:c.a+'–'+c.z)).join(' → ')}
 function renderData(){frzNote();$('#lockinfo').textContent=FROZEN?('Locked seats kept: '+LK.kept+(LK.lost?' · locked seats that could not be kept (blocked, row changed or removed): '+LK.lost:'')+(LOCKON?'':' (lock is OFF)')):'No published seats.json found, so no seats are locked yet.';const all=[...W,...W2];$('#rowsum').innerHTML='<b>Male:</b> '+E(rowSum('M')||'—')+'<br><b>Female:</b> '+E(rowSum('F')||'—');$('#status').textContent=`Source: ${loadedFrom} · ${P.length} members · ${ROWS.length} rows · Backend: BLOCK ${B.block.length}, ALLOT ${B.allot.length}, AGEQUOTA ${B.quota.length}, CHAIRSEAT ${B.chairseat.length}`+(LOGS.length?' · '+LOGS.join(' ; '):'');
  $('#warn').innerHTML=all.length?`<div class="warn" style="margin-top:10px">Notices (${all.length})</div><ul class="w">${all.slice(0,40).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
